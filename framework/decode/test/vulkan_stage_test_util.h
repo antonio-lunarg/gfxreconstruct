@@ -176,6 +176,11 @@ class CallLog : public VulkanConsumer
         lines.push_back("EndRenderingKHR " + Name(args.commandBuffer));
     }
 
+    void Process_vkCmdPipelineBarrier(const ApiCallInfo&, args::CmdPipelineBarrier& args) override
+    {
+        lines.push_back("PipelineBarrier " + Name(args.commandBuffer));
+    }
+
     // Each state command prints its values, and the values that sit behind pointers too, so a test sees
     // whether a reissue kept them.
 
