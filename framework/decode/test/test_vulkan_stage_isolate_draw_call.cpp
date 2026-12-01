@@ -29,17 +29,56 @@
 #include "vulkan_stage_test_util.h"
 
 #include <algorithm>
+#include <map>
+#include <type_traits>
 
 using namespace stage_test;
 
 namespace
 {
 
-// Prints what CallLog leaves out: the flags, pNext and attachment ops of each dynamic rendering begin, and the masks
-// of each pipeline barrier.
-class RenderingDetails : public VulkanConsumer
+// Prints what CallLog leaves out: the flags, pNext and attachment ops of each dynamic rendering begin, the masks of
+// each pipeline barrier, and each render pass that is created, begun or destroyed. A synthetic render pass id prints
+// as R1, R2 and so on, in the order that it first appears.
+class DetailLog : public VulkanConsumer
 {
   public:
+    void Process_vkCreateRenderPass(const ApiCallInfo&, args::CreateRenderPass& args) override
+    {
+        LogCreate("CreateRenderPass", args);
+    }
+
+    void Process_vkCreateRenderPass2(const ApiCallInfo&, args::CreateRenderPass2& args) override
+    {
+        LogCreate("CreateRenderPass2", args);
+    }
+
+    void Process_vkCreateRenderPass2KHR(const ApiCallInfo&, args::CreateRenderPass2KHR& args) override
+    {
+        LogCreate("CreateRenderPass2KHR", args);
+    }
+
+    void Process_vkDestroyRenderPass(const ApiCallInfo&, args::DestroyRenderPass& args) override
+    {
+        lines.push_back("DestroyRenderPass " + RenderPassName(args.renderPass));
+    }
+
+    void Process_vkCmdBeginRenderPass(const ApiCallInfo&, args::CmdBeginRenderPass& args) override
+    {
+        lines.push_back("BeginRenderPass " + RenderPassName(args.pRenderPassBegin.GetMetaStructPointer()->renderPass));
+    }
+
+    void Process_vkCmdBeginRenderPass2(const ApiCallInfo&, args::CmdBeginRenderPass2& args) override
+    {
+        lines.push_back("BeginRenderPass2 " + RenderPassName(args.pRenderPassBegin.GetMetaStructPointer()->renderPass));
+    }
+
+    void Process_vkCmdBeginRenderPass2KHR(const ApiCallInfo&, args::CmdBeginRenderPass2KHR& args) override
+    {
+        lines.push_back("BeginRenderPass2KHR " +
+                        RenderPassName(args.pRenderPassBegin.GetMetaStructPointer()->renderPass));
+    }
+
     void Process_vkCmdBeginRendering(const ApiCallInfo&, args::CmdBeginRendering& args) override
     {
         lines.push_back("BeginRendering" + Describe(*args.pRenderingInfo.GetMetaStructPointer()));
@@ -66,6 +105,88 @@ class RenderingDetails : public VulkanConsumer
     std::vector<std::string> lines;
 
   private:
+    // Each attachment prints its ops, its stencil ops and its layouts. Each dependency prints its subpasses, stages
+    // and accesses.
+    template <typename ArgsT>
+    void LogCreate(const std::string& name, ArgsT& args)
+    {
+        const auto& info = *args.pCreateInfo.GetPointer();
+
+        std::string line = name + " " + RenderPassName(*args.pRenderPass.GetPointer());
+        for (uint32_t i = 0; i < info.attachmentCount; ++i)
+        {
+            const auto& attachment = info.pAttachments[i];
+            line += " attachment " + LoadName(attachment.loadOp) + "/" + StoreName(attachment.storeOp) + " " +
+                    LoadName(attachment.stencilLoadOp) + "/" + StoreName(attachment.stencilStoreOp) + " " +
+                    LayoutName(attachment.initialLayout) + ">" + LayoutName(attachment.finalLayout);
+
+            if constexpr (std::is_same_v<std::decay_t<decltype(attachment)>, VkAttachmentDescription2>)
+            {
+                for (auto* next = static_cast<const VkBaseInStructure*>(attachment.pNext); next != nullptr;
+                     next       = next->pNext)
+                {
+                    if (next->sType == VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_STENCIL_LAYOUT)
+                    {
+                        const auto* layout = reinterpret_cast<const VkAttachmentDescriptionStencilLayout*>(next);
+                        line += " stencil " + LayoutName(layout->stencilInitialLayout) + ">" +
+                                LayoutName(layout->stencilFinalLayout);
+                    }
+                }
+            }
+        }
+        for (uint32_t i = 0; i < info.dependencyCount; ++i)
+        {
+            const auto& dependency = info.pDependencies[i];
+            line += " dependency " + SubpassName(dependency.srcSubpass) + ">" + SubpassName(dependency.dstSubpass) +
+                    " stages " + std::to_string(dependency.srcStageMask) + " " +
+                    std::to_string(dependency.dstStageMask) + " access " + std::to_string(dependency.srcAccessMask) +
+                    " " + std::to_string(dependency.dstAccessMask);
+
+            if constexpr (std::is_same_v<std::decay_t<decltype(dependency)>, VkSubpassDependency2>)
+            {
+                if (dependency.sType != VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2)
+                {
+                    line += " wrong sType";
+                }
+            }
+        }
+        lines.push_back(line);
+    }
+
+    std::string RenderPassName(format::HandleId id)
+    {
+        if ((id & (1ull << 63)) == 0)
+        {
+            return std::to_string(id);
+        }
+        auto entry = synthetic_names_.try_emplace(id, synthetic_names_.size() + 1).first;
+        return "R" + std::to_string(entry->second);
+    }
+
+    static std::string SubpassName(uint32_t subpass)
+    {
+        return subpass == VK_SUBPASS_EXTERNAL ? "external" : std::to_string(subpass);
+    }
+
+    static std::string LayoutName(VkImageLayout layout)
+    {
+        switch (layout)
+        {
+            case VK_IMAGE_LAYOUT_UNDEFINED:
+                return "undefined";
+            case VK_IMAGE_LAYOUT_PRESENT_SRC_KHR:
+                return "present";
+            case VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL:
+                return "depth_stencil";
+            case VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL:
+                return "stencil";
+            default:
+                return std::to_string(layout);
+        }
+    }
+
+    std::map<format::HandleId, size_t> synthetic_names_;
+
     static std::string Describe(const Decoded_VkRenderingInfo& info)
     {
         std::string text = " flags " + std::to_string(info.decoded_value->flags);
@@ -149,7 +270,7 @@ class Rig : public StageRig
         AddNext(&details);
     }
 
-    RenderingDetails details;
+    DetailLog details;
 
   private:
     VulkanStageIsolateDrawCall stage_;
@@ -270,6 +391,160 @@ void EndRendering(StageRig& rig, format::HandleId command_buffer)
 {
     rig.Send(format::ApiCall_vkCmdEndRendering, EncodeEndRenderPass(command_buffer));
 }
+
+// The render pass that EncodeBeginRenderPass and EncodeBeginRenderPass2 name.
+constexpr format::HandleId kRenderPass = 70;
+
+// A VkAttachmentDescription, or the members of a VkAttachmentDescription2 after its pNext. The attachment clears and
+// does not store, like an attachment that the app draws once.
+void PutAttachment(Bytes& bytes, VkFormat format, VkAttachmentLoadOp stencil_load, VkImageLayout final_layout)
+{
+    bytes
+        .Put<uint32_t>(0) // flags
+        .Put<uint32_t>(format)
+        .Put<uint32_t>(VK_SAMPLE_COUNT_1_BIT)
+        .Put<uint32_t>(VK_ATTACHMENT_LOAD_OP_CLEAR)
+        .Put<uint32_t>(VK_ATTACHMENT_STORE_OP_DONT_CARE)
+        .Put<uint32_t>(stencil_load)
+        .Put<uint32_t>(VK_ATTACHMENT_STORE_OP_DONT_CARE) // stencilStoreOp
+        .Put<uint32_t>(VK_IMAGE_LAYOUT_UNDEFINED)        // initialLayout
+        .Put<uint32_t>(final_layout);
+}
+
+// A subpass that names no attachment. The stage reads only the number of subpasses.
+void PutSubpass(Bytes& bytes, bool version2)
+{
+    if (version2)
+    {
+        bytes.Put<uint32_t>(VK_STRUCTURE_TYPE_SUBPASS_DESCRIPTION_2).Put<uint32_t>(kNullStructPointer);
+    }
+    bytes
+        .Put<uint32_t>(0) // flags
+        .Put<uint32_t>(VK_PIPELINE_BIND_POINT_GRAPHICS);
+    if (version2)
+    {
+        bytes.Put<uint32_t>(0); // viewMask
+    }
+    bytes
+        .Put<uint32_t>(0) // inputAttachmentCount
+        .Put<uint32_t>(kNullStructArray)
+        .Put<uint32_t>(0) // colorAttachmentCount
+        .Put<uint32_t>(kNullStructArray)
+        .Put<uint32_t>(kNullStructArray)   // pResolveAttachments
+        .Put<uint32_t>(kNullStructPointer) // pDepthStencilAttachment
+        .Put<uint32_t>(0)                  // preserveAttachmentCount
+        .Put<uint32_t>(kNullArray);
+}
+
+// A VkRenderPassCreateInfo, or a VkRenderPassCreateInfo2, with a color attachment that moves to the present layout and
+// a depth/stencil attachment. The version 2 depth/stencil attachment gives its stencil aspect layouts of its own. The
+// app's one dependency orders the color writes before the end of the render pass.
+Bytes EncodeCreateRenderPass(format::HandleId render_pass,
+                             bool             version2      = false,
+                             uint32_t         subpass_count = 1,
+                             VkResult         result        = VK_SUCCESS)
+{
+    Bytes bytes;
+    bytes.Put<format::HandleId>(kDevice)
+        .Put<uint32_t>(kStructPointer) // pCreateInfo
+        .Put<uint64_t>(1)
+        .Put<uint32_t>(version2 ? VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO_2
+                                : VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO)
+        .Put<uint32_t>(kNullStructPointer) // pNext
+        .Put<uint32_t>(0)                  // flags
+        .Put<uint32_t>(2)                  // attachmentCount
+        .Put<uint32_t>(kStructArray)
+        .Put<uint64_t>(2)
+        .Put<uint64_t>(2);
+    if (version2)
+    {
+        bytes.Put<uint32_t>(VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_2).Put<uint32_t>(kNullStructPointer);
+    }
+    PutAttachment(bytes, VK_FORMAT_B8G8R8A8_UNORM, VK_ATTACHMENT_LOAD_OP_DONT_CARE, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    if (version2)
+    {
+        bytes.Put<uint32_t>(VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_2)
+            .Put<uint32_t>(kStructPointer)
+            .Put<uint64_t>(3)
+            .Put<uint32_t>(VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_STENCIL_LAYOUT)
+            .Put<uint32_t>(kNullStructPointer)
+            .Put<uint32_t>(VK_IMAGE_LAYOUT_UNDEFINED)
+            .Put<uint32_t>(VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL);
+    }
+    PutAttachment(bytes,
+                  VK_FORMAT_D24_UNORM_S8_UINT,
+                  VK_ATTACHMENT_LOAD_OP_CLEAR,
+                  VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
+
+    bytes.Put<uint32_t>(subpass_count).Put<uint32_t>(kStructArray).Put<uint64_t>(4).Put<uint64_t>(subpass_count);
+    for (uint32_t i = 0; i < subpass_count; ++i)
+    {
+        PutSubpass(bytes, version2);
+    }
+
+    bytes
+        .Put<uint32_t>(1) // dependencyCount
+        .Put<uint32_t>(kStructArray)
+        .Put<uint64_t>(5)
+        .Put<uint64_t>(1);
+    if (version2)
+    {
+        bytes.Put<uint32_t>(VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2).Put<uint32_t>(kNullStructPointer);
+    }
+    bytes
+        .Put<uint32_t>(0)                   // srcSubpass
+        .Put<uint32_t>(VK_SUBPASS_EXTERNAL) // dstSubpass
+        .Put<uint32_t>(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT)
+        .Put<uint32_t>(VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT)
+        .Put<uint32_t>(VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT)
+        .Put<uint32_t>(0)  // dstAccessMask
+        .Put<uint32_t>(0); // dependencyFlags
+    if (version2)
+    {
+        bytes
+            .Put<int32_t>(0)  // viewOffset
+            .Put<uint32_t>(0) // correlatedViewMaskCount
+            .Put<uint32_t>(kNullArray);
+    }
+
+    bytes
+        .Put<uint32_t>(kNullStructPointer) // pAllocator
+        .Put<uint32_t>(kHandlePointer)     // pRenderPass
+        .Put<uint64_t>(6)
+        .Put<format::HandleId>(render_pass)
+        .Put<int32_t>(result);
+    return bytes;
+}
+
+void CreateRenderPass(StageRig& rig)
+{
+    rig.Send(format::ApiCall_vkCreateRenderPass, EncodeCreateRenderPass(kRenderPass));
+}
+
+// The ops and layouts that DetailLog prints for the attachments of EncodeCreateRenderPass, as the app made them and
+// as each clone changes them.
+const std::string kAppAttachments   = " attachment clear/dont_care dont_care/dont_care undefined>present"
+                                      " attachment clear/dont_care clear/dont_care undefined>depth_stencil";
+const std::string kStoreAttachments = " attachment clear/store dont_care/store undefined>present"
+                                      " attachment clear/store clear/store undefined>depth_stencil";
+const std::string kLoadAttachments  = " attachment load/store load/store present>present"
+                                      " attachment load/store load/store depth_stencil>depth_stencil";
+
+const std::string kAppDependency = " dependency 0>external stages " +
+                                   std::to_string(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT) + " " +
+                                   std::to_string(VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT) + " access " +
+                                   std::to_string(VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT) + " 0";
+
+// The load clone's dependency covers the same stores and loads as the barrier of a dynamic rendering split.
+const std::string kLoadDependency =
+    " dependency external>0 stages " +
+    std::to_string(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT) + " " +
+    std::to_string(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
+                   VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT) +
+    " access " + std::to_string(VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT) +
+    " " +
+    std::to_string(VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
+                   VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT);
 
 const std::string kFirstPart = " flags 0 color clear/store color clear/dont_care depth clear/store";
 const std::string kLaterPart = " flags 0 color load/store color clear/dont_care depth load/store";
@@ -617,4 +892,147 @@ TEST_CASE("Isolate stages give each draw of dynamic rendering a submit, and each
 
     CHECK(rig.SubmitLines({ { .command_buffers = { 10 } } }) ==
           Lines{ "Submit [10] count 1", "Submit [S1] count 1", "Submit [S2] count 1" });
+}
+
+// Render passes
+
+TEST_CASE("Draw stage makes a store clone and a load clone of a render pass with one subpass", "[stage][isolate_draw]")
+{
+    Rig rig;
+    CreateRenderPass(rig);
+
+    // The app's render pass comes first and stays as it is.
+    CHECK(rig.details.lines == Lines{
+                                   "CreateRenderPass 70" + kAppAttachments + kAppDependency,
+                                   "CreateRenderPass R1" + kStoreAttachments + kAppDependency,
+                                   "CreateRenderPass R2" + kLoadAttachments + kAppDependency + kLoadDependency,
+                               });
+}
+
+TEST_CASE("Draw stage clones a version 2 render pass with the layouts of its stencil aspect", "[stage][isolate_draw]")
+{
+    const auto [name, call_id] =
+        GENERATE(std::pair{ std::string("CreateRenderPass2"), format::ApiCall_vkCreateRenderPass2 },
+                 std::pair{ std::string("CreateRenderPass2KHR"), format::ApiCall_vkCreateRenderPass2KHR });
+    INFO(name);
+
+    Rig rig;
+    rig.Send(call_id, EncodeCreateRenderPass(kRenderPass, true));
+
+    // The load clone starts the stencil aspect in its final layout too.
+    CHECK(rig.details.lines ==
+          Lines{
+              name + " 70" + kAppAttachments + " stencil undefined>stencil" + kAppDependency,
+              name + " R1" + kStoreAttachments + " stencil undefined>stencil" + kAppDependency,
+              name + " R2" + kLoadAttachments + " stencil stencil>stencil" + kAppDependency + kLoadDependency,
+          });
+}
+
+TEST_CASE("Draw stage does not clone a render pass with two subpasses or one that the capture failed to create",
+          "[stage][isolate_draw]")
+{
+    Rig rig;
+
+    SECTION("two subpasses")
+    {
+        rig.Send(format::ApiCall_vkCreateRenderPass, EncodeCreateRenderPass(kRenderPass, false, 2));
+    }
+
+    SECTION("failed")
+    {
+        rig.Send(format::ApiCall_vkCreateRenderPass,
+                 EncodeCreateRenderPass(kRenderPass, false, 1, VK_ERROR_OUT_OF_HOST_MEMORY));
+    }
+
+    REQUIRE(rig.details.lines.size() == 1);
+    CHECK(rig.details.lines[0].rfind("CreateRenderPass 70 ", 0) == 0);
+}
+
+TEST_CASE("Draw stage destroys the clones with the render pass", "[stage][isolate_draw]")
+{
+    Rig rig;
+    CreateRenderPass(rig);
+    rig.details.lines.clear();
+    rig.Send(
+        format::ApiCall_vkDestroyRenderPass,
+        Bytes().Put<format::HandleId>(kDevice).Put<format::HandleId>(kRenderPass).Put<uint32_t>(kNullStructPointer));
+
+    CHECK(rig.details.lines == Lines{ "DestroyRenderPass 70", "DestroyRenderPass R1", "DestroyRenderPass R2" });
+}
+
+TEST_CASE("Draw stage gives each draw of a render pass an instance of its own", "[stage][isolate_draw]")
+{
+    for (const RenderPassCalls& calls : kRenderPassCalls)
+    {
+        if (calls.begin_name.rfind("BeginRenderPass", 0) != 0)
+        {
+            continue;
+        }
+        INFO(calls.begin_name);
+
+        Rig rig;
+        CreateRenderPass(rig);
+        rig.Allocate({ 10 });
+        rig.Begin(10);
+        rig.Send(calls.begin_id, calls.encode_begin(10));
+        rig.Draw(10);
+        rig.Draw(10);
+        rig.Draw(10);
+        rig.Send(calls.end_id, calls.encode_end(10));
+        rig.End(10);
+
+        // The load clone orders each part after the one before it, so no barrier sits between them.
+        CHECK(rig.log.lines == Lines{
+                                   "Allocate 1 2 primary 10",
+                                   "Begin 10 flags 0",
+                                   calls.begin_name + " 10",
+                                   "Draw 10",
+                                   calls.end_name + " 10",
+                                   calls.begin_name + " 10",
+                                   "Draw 10",
+                                   calls.end_name + " 10",
+                                   calls.begin_name + " 10",
+                                   "Draw 10",
+                                   calls.end_name + " 10",
+                                   "End 10",
+                               });
+
+        rig.details.lines.erase(rig.details.lines.begin(), rig.details.lines.begin() + 3);
+        CHECK(rig.details.lines == Lines{
+                                       calls.begin_name + " R1",
+                                       calls.begin_name + " R2",
+                                       calls.begin_name + " R2",
+                                   });
+    }
+}
+
+TEST_CASE("Isolate stages give each draw of a render pass a submit", "[stage][isolate_draw][chain]")
+{
+    ChainRig rig;
+    CreateRenderPass(rig);
+    rig.Allocate({ 10 });
+    rig.Begin(10);
+    rig.BeginRenderPass(10);
+    rig.Draw(10);
+    rig.Draw(10);
+    rig.EndRenderPass(10);
+    rig.End(10);
+
+    // Without a barrier between the parts, each part holds one draw and nothing else.
+    CHECK(rig.log.lines == Lines{
+                               "Allocate 1 2 primary 10",
+                               "Begin 10 flags 0",
+                               "BeginRenderPass 10",
+                               "Draw 10",
+                               "EndRenderPass 10",
+                               "End 10",
+                               "Allocate 1 2 primary S1",
+                               "Begin S1 flags 0",
+                               "BeginRenderPass S1",
+                               "Draw S1",
+                               "EndRenderPass S1",
+                               "End S1",
+                           });
+
+    CHECK(rig.SubmitLines({ { .command_buffers = { 10 } } }) == Lines{ "Submit [10] count 1", "Submit [S1] count 1" });
 }

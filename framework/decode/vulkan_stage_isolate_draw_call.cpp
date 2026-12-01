@@ -26,6 +26,9 @@
 #include "generated/generated_vulkan_decoder.h"
 #include "util/memory_output_stream.h"
 
+#include <algorithm>
+#include <type_traits>
+
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 
@@ -51,21 +54,56 @@ constexpr VkAccessFlags kLoadAccess = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_A
                                       VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
                                       VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
+bool IsDynamicRendering(format::ApiCallId begin_call_id)
+{
+    return begin_call_id == format::ApiCallId::ApiCall_vkCmdBeginRendering ||
+           begin_call_id == format::ApiCallId::ApiCall_vkCmdBeginRenderingKHR;
+}
+
+// The end of an instance matches its begin, because each variant needs its own Vulkan version or extension.
+format::ApiCallId GetEndCallId(format::ApiCallId begin_call_id)
+{
+    switch (begin_call_id)
+    {
+        case format::ApiCallId::ApiCall_vkCmdBeginRenderingKHR:
+            return format::ApiCallId::ApiCall_vkCmdEndRenderingKHR;
+        case format::ApiCallId::ApiCall_vkCmdBeginRenderPass:
+            return format::ApiCallId::ApiCall_vkCmdEndRenderPass;
+        case format::ApiCallId::ApiCall_vkCmdBeginRenderPass2:
+            return format::ApiCallId::ApiCall_vkCmdEndRenderPass2;
+        case format::ApiCallId::ApiCall_vkCmdBeginRenderPass2KHR:
+            return format::ApiCallId::ApiCall_vkCmdEndRenderPass2KHR;
+        default:
+            GFXRECON_ASSERT(begin_call_id == format::ApiCallId::ApiCall_vkCmdBeginRendering);
+            return format::ApiCallId::ApiCall_vkCmdEndRendering;
+    }
+}
+
 // Each function below writes the parameters of one call in the order that its Decode_vk* function reads them.
 
-// Also the bytes of vkCmdEndRenderingKHR.
-util::MemoryOutputStream EncodeEndRendering(format::HandleId command_buffer)
+util::MemoryOutputStream EncodeEnd(format::ApiCallId end_call_id, format::HandleId command_buffer)
 {
     util::MemoryOutputStream stream;
     encode::ParameterEncoder encoder(&stream, kOmitAddresses);
 
     encoder.EncodeHandleIdValue(command_buffer); // commandBuffer
 
+    // Only vkCmdEndRenderPass2 and vkCmdEndRenderPass2KHR take more.
+    if (end_call_id == format::ApiCallId::ApiCall_vkCmdEndRenderPass2 ||
+        end_call_id == format::ApiCallId::ApiCall_vkCmdEndRenderPass2KHR)
+    {
+        // pSubpassEndInfo. The encoder only checks that the pointer is not null.
+        const VkSubpassEndInfo end_info{ VK_STRUCTURE_TYPE_SUBPASS_END_INFO, nullptr };
+        encoder.EncodeStructPtrPreamble(&end_info);
+        encoder.EncodeEnumValue(end_info.sType);  // sType
+        encoder.EncodeStructPtrPreamble(nullptr); // pNext
+    }
+
     return stream;
 }
 
-// Two parts of an instance write the same attachments, and nothing else orders the stores of one part before the
-// loads of the next. One VkMemoryBarrier does, and needs no image or view.
+// Two parts of a dynamic rendering instance write the same attachments, and nothing else orders the stores of one
+// part before the loads of the next. One VkMemoryBarrier does, and needs no image or view.
 util::MemoryOutputStream EncodeAttachmentBarrier(format::HandleId command_buffer)
 {
     util::MemoryOutputStream stream;
@@ -89,6 +127,18 @@ util::MemoryOutputStream EncodeAttachmentBarrier(format::HandleId command_buffer
     encoder.EncodeStructArrayPreamble(nullptr, 0); // pBufferMemoryBarriers
     encoder.EncodeUInt32Value(0);                  // imageMemoryBarrierCount
     encoder.EncodeStructArrayPreamble(nullptr, 0); // pImageMemoryBarriers
+
+    return stream;
+}
+
+util::MemoryOutputStream EncodeDestroyRenderPass(format::HandleId device, format::HandleId render_pass)
+{
+    util::MemoryOutputStream stream;
+    encode::ParameterEncoder encoder(&stream, kOmitAddresses);
+
+    encoder.EncodeHandleIdValue(device);      // device
+    encoder.EncodeHandleIdValue(render_pass); // renderPass
+    encoder.EncodeStructPtrPreamble(nullptr); // pAllocator
 
     return stream;
 }
@@ -125,6 +175,89 @@ void SetAttachmentOps(Decoded_VkRenderingInfo& rendering_info, bool load)
     SetAttachmentOps(rendering_info.pColorAttachments, load);
     SetAttachmentOps(rendering_info.pDepthAttachment, load);
     SetAttachmentOps(rendering_info.pStencilAttachment, load);
+}
+
+// The clones of a render pass follow the same rule as the parts of dynamic rendering. Between two parts each
+// attachment rests in the app's final layout, so the load clone starts from it. Ops of an aspect that the format
+// lacks are ignored, so the clone sets them all.
+void SetCloneOps(VkAttachmentDescription& attachment, bool load)
+{
+    attachment.storeOp        = VK_ATTACHMENT_STORE_OP_STORE;
+    attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE;
+    if (load)
+    {
+        attachment.loadOp        = VK_ATTACHMENT_LOAD_OP_LOAD;
+        attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+        attachment.initialLayout = attachment.finalLayout;
+    }
+}
+
+void SetCloneOps(VkAttachmentDescription2& attachment, bool load)
+{
+    attachment.storeOp        = VK_ATTACHMENT_STORE_OP_STORE;
+    attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE;
+    if (!load)
+    {
+        return;
+    }
+
+    attachment.loadOp        = VK_ATTACHMENT_LOAD_OP_LOAD;
+    attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+    attachment.initialLayout = attachment.finalLayout;
+
+    // A depth/stencil attachment may give its stencil aspect layouts of its own. The decoder owns the chain in the
+    // decode arena, so the clone may edit it.
+    for (auto* next = reinterpret_cast<VkBaseOutStructure*>(const_cast<void*>(attachment.pNext)); next != nullptr;
+         next       = next->pNext)
+    {
+        if (next->sType == VK_STRUCTURE_TYPE_ATTACHMENT_DESCRIPTION_STENCIL_LAYOUT)
+        {
+            auto* stencil_layout                 = reinterpret_cast<VkAttachmentDescriptionStencilLayout*>(next);
+            stencil_layout->stencilInitialLayout = stencil_layout->stencilFinalLayout;
+        }
+    }
+}
+
+// MakeClone edits a decoded create info into the store or the load clone.
+//
+// The load clone begins with a layout change from the app's final layout. That change runs after the first scope of
+// the dependency from outside the render pass, which the app may leave out. So the load clone gets one more
+// dependency, which covers the stores of the part before it. A pipeline barrier before the begin would not cover the
+// layout change.
+template <typename MetaCreateInfoT>
+void MakeClone(MetaCreateInfoT& meta_create_info, bool load)
+{
+    auto& create_info = *meta_create_info.decoded_value;
+    auto* attachments = meta_create_info.pAttachments->GetPointer();
+    for (uint32_t i = 0; i < create_info.attachmentCount; ++i)
+    {
+        SetCloneOps(attachments[i], load);
+    }
+
+    if (!load)
+    {
+        return;
+    }
+
+    // The decoded array lives in the decode arena, so the larger one does too.
+    using DependencyT         = std::remove_const_t<std::remove_pointer_t<decltype(create_info.pDependencies)>>;
+    DependencyT* dependencies = DecodeAllocator::Allocate<DependencyT>(create_info.dependencyCount + 1);
+    std::copy_n(create_info.pDependencies, create_info.dependencyCount, dependencies);
+
+    DependencyT& dependency = dependencies[create_info.dependencyCount];
+    if constexpr (std::is_same_v<DependencyT, VkSubpassDependency2>)
+    {
+        dependency.sType = VK_STRUCTURE_TYPE_SUBPASS_DEPENDENCY_2;
+    }
+    dependency.srcSubpass    = VK_SUBPASS_EXTERNAL;
+    dependency.dstSubpass    = 0;
+    dependency.srcStageMask  = kStoreStages;
+    dependency.dstStageMask  = kLoadStages;
+    dependency.srcAccessMask = kStoreAccess;
+    dependency.dstAccessMask = kLoadAccess;
+
+    create_info.pDependencies = dependencies;
+    ++create_info.dependencyCount;
 }
 
 } // namespace
@@ -204,6 +337,122 @@ void VulkanStageIsolateDrawCall::OnDraw(const ApiCallInfo& call_info, format::Ha
     }
 }
 
+// Render passes
+
+template <typename ArgsT>
+void VulkanStageIsolateDrawCall::ProcessCreateRenderPass(const ApiCallInfo& call_info, ArgsT& args)
+{
+    Forward(call_info, args);
+
+    // A render pass with more subpasses needs a clone for each subpass that a part can resume in.
+    if (args.result != VK_SUCCESS || args.pCreateInfo.GetPointer()->subpassCount != 1)
+    {
+        return;
+    }
+
+    RenderPassClones clones{ kSyntheticBit | next_synthetic_id_++, kSyntheticBit | next_synthetic_id_++ };
+
+    // The bytes of the app's create stay valid until this call returns, so the clones decode them directly.
+    const CallBytes&               bytes = GetCurrentCallBytes();
+    const std::span<const uint8_t> create_bytes(bytes.parameter_buffer, bytes.buffer_size);
+
+    clone_.clone_id = clones.store_id;
+    clone_.load     = false;
+    clone_.Send(bytes.call_id, call_info, create_bytes);
+
+    clone_.clone_id = clones.load_id;
+    clone_.load     = true;
+    clone_.Send(bytes.call_id, call_info, create_bytes);
+
+    render_pass_to_clones_map_[*args.pRenderPass.GetPointer()] = clones;
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCreateRenderPass(const ApiCallInfo& call_info, args::CreateRenderPass& args)
+{
+    ProcessCreateRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCreateRenderPass2(const ApiCallInfo&       call_info,
+                                                             args::CreateRenderPass2& args)
+{
+    ProcessCreateRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCreateRenderPass2KHR(const ApiCallInfo&          call_info,
+                                                                args::CreateRenderPass2KHR& args)
+{
+    ProcessCreateRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkDestroyRenderPass(const ApiCallInfo&       call_info,
+                                                             args::DestroyRenderPass& args)
+{
+    Forward(call_info, args);
+
+    if (const RenderPassClones* clones = FindClones(args.renderPass))
+    {
+        for (const format::HandleId clone_id : { clones->store_id, clones->load_id })
+        {
+            Emit(format::ApiCallId::ApiCall_vkDestroyRenderPass,
+                 call_info,
+                 EncodeDestroyRenderPass(args.device, clone_id).GetBytes());
+        }
+
+        render_pass_to_clones_map_.erase(args.renderPass);
+    }
+}
+
+template <typename ArgsT>
+void VulkanStageIsolateDrawCall::ProcessBeginRenderPass(const ApiCallInfo& call_info, ArgsT& args)
+{
+    Decoded_VkRenderPassBeginInfo* begin_info = args.pRenderPassBegin.GetMetaStructPointer();
+
+    Instance*               instance = FindInstance(args.commandBuffer);
+    const RenderPassClones* clones   = FindClones(begin_info->renderPass);
+    if (instance != nullptr && clones != nullptr)
+    {
+        Open(*instance);
+        begin_info->renderPass = clones->store_id;
+    }
+
+    Forward(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginRenderPass(const ApiCallInfo&        call_info,
+                                                              args::CmdBeginRenderPass& args)
+{
+    ProcessBeginRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginRenderPass2(const ApiCallInfo&         call_info,
+                                                               args::CmdBeginRenderPass2& args)
+{
+    ProcessBeginRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginRenderPass2KHR(const ApiCallInfo&            call_info,
+                                                                  args::CmdBeginRenderPass2KHR& args)
+{
+    ProcessBeginRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdEndRenderPass(const ApiCallInfo& call_info, args::CmdEndRenderPass& args)
+{
+    ProcessEnd(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdEndRenderPass2(const ApiCallInfo&       call_info,
+                                                             args::CmdEndRenderPass2& args)
+{
+    ProcessEnd(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdEndRenderPass2KHR(const ApiCallInfo&          call_info,
+                                                                args::CmdEndRenderPass2KHR& args)
+{
+    ProcessEnd(call_info, args);
+}
+
 // Dynamic rendering
 
 template <typename ArgsT>
@@ -211,14 +460,7 @@ void VulkanStageIsolateDrawCall::ProcessBeginRendering(const ApiCallInfo& call_i
 {
     if (Instance* instance = FindInstance(args.commandBuffer))
     {
-        instance->active        = true;
-        instance->split_pending = false;
-
-        // The bytes hold the app's values, so each later part starts from them and not from the edit below.
-        const CallBytes& bytes  = GetCurrentCallBytes();
-        instance->begin_call_id = bytes.call_id;
-        instance->begin_bytes.assign(bytes.parameter_buffer, bytes.parameter_buffer + bytes.buffer_size);
-
+        Open(*instance);
         SetAttachmentOps(*args.pRenderingInfo.GetMetaStructPointer(), false);
     }
 
@@ -226,7 +468,7 @@ void VulkanStageIsolateDrawCall::ProcessBeginRendering(const ApiCallInfo& call_i
 }
 
 template <typename ArgsT>
-void VulkanStageIsolateDrawCall::ProcessEndRendering(const ApiCallInfo& call_info, ArgsT& args)
+void VulkanStageIsolateDrawCall::ProcessEnd(const ApiCallInfo& call_info, ArgsT& args)
 {
     if (Instance* instance = FindInstance(args.commandBuffer))
     {
@@ -250,32 +492,32 @@ void VulkanStageIsolateDrawCall::Process_vkCmdBeginRenderingKHR(const ApiCallInf
 
 void VulkanStageIsolateDrawCall::Process_vkCmdEndRendering(const ApiCallInfo& call_info, args::CmdEndRendering& args)
 {
-    ProcessEndRendering(call_info, args);
+    ProcessEnd(call_info, args);
 }
 
 void VulkanStageIsolateDrawCall::Process_vkCmdEndRenderingKHR(const ApiCallInfo&        call_info,
                                                               args::CmdEndRenderingKHR& args)
 {
-    ProcessEndRendering(call_info, args);
+    ProcessEnd(call_info, args);
 }
 
 void VulkanStageIsolateDrawCall::Process_vkCmdEndRendering2EXT(const ApiCallInfo&         call_info,
                                                                args::CmdEndRendering2EXT& args)
 {
-    ProcessEndRendering(call_info, args);
+    ProcessEnd(call_info, args);
 }
 
 void VulkanStageIsolateDrawCall::Process_vkCmdEndRendering2KHR(const ApiCallInfo&         call_info,
                                                                args::CmdEndRendering2KHR& args)
 {
-    ProcessEndRendering(call_info, args);
+    ProcessEnd(call_info, args);
 }
 
-// Rebegin
+// CopyEditor
 
-void VulkanStageIsolateDrawCall::Rebegin::Send(format::ApiCallId        call_id,
-                                               const ApiCallInfo&       call_info,
-                                               std::span<const uint8_t> bytes)
+void VulkanStageIsolateDrawCall::CopyEditor::Send(format::ApiCallId        call_id,
+                                                  const ApiCallInfo&       call_info,
+                                                  std::span<const uint8_t> bytes)
 {
     VulkanDecoder decoder;
     decoder.AddConsumer(this);
@@ -286,9 +528,41 @@ void VulkanStageIsolateDrawCall::Rebegin::Send(format::ApiCallId        call_id,
     stage_.Broadcast(&VulkanConsumer::SetCurrentCallBytes, stage_.GetCurrentCallBytes());
 }
 
-void VulkanStageIsolateDrawCall::Rebegin::SetCurrentCallBytes(const CallBytes& call_bytes)
+void VulkanStageIsolateDrawCall::CopyEditor::SetCurrentCallBytes(const CallBytes& call_bytes)
 {
     stage_.Broadcast(&VulkanConsumer::SetCurrentCallBytes, call_bytes);
+}
+
+// Rebegin
+
+template <typename ArgsT>
+void VulkanStageIsolateDrawCall::Rebegin::ProcessBeginRenderPass(const ApiCallInfo& call_info, ArgsT& args)
+{
+    // The copy names the app's render pass, which the stage cloned when the instance opened.
+    Decoded_VkRenderPassBeginInfo* begin_info = args.pRenderPassBegin.GetMetaStructPointer();
+    const RenderPassClones*        clones     = stage_.FindClones(begin_info->renderPass);
+    GFXRECON_ASSERT(clones != nullptr);
+
+    begin_info->renderPass = clones->load_id;
+    stage_.Forward(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Rebegin::Process_vkCmdBeginRenderPass(const ApiCallInfo&        call_info,
+                                                                       args::CmdBeginRenderPass& args)
+{
+    ProcessBeginRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Rebegin::Process_vkCmdBeginRenderPass2(const ApiCallInfo&         call_info,
+                                                                        args::CmdBeginRenderPass2& args)
+{
+    ProcessBeginRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Rebegin::Process_vkCmdBeginRenderPass2KHR(const ApiCallInfo&            call_info,
+                                                                           args::CmdBeginRenderPass2KHR& args)
+{
+    ProcessBeginRenderPass(call_info, args);
 }
 
 void VulkanStageIsolateDrawCall::Rebegin::Process_vkCmdBeginRendering(const ApiCallInfo&       call_info,
@@ -305,7 +579,46 @@ void VulkanStageIsolateDrawCall::Rebegin::Process_vkCmdBeginRenderingKHR(const A
     stage_.Forward(call_info, args);
 }
 
+// CloneRenderPass
+
+template <typename ArgsT>
+void VulkanStageIsolateDrawCall::CloneRenderPass::ProcessCreateRenderPass(const ApiCallInfo& call_info, ArgsT& args)
+{
+    MakeClone(*args.pCreateInfo.GetMetaStructPointer(), load);
+    *args.pRenderPass.GetPointerMutable() = clone_id;
+    stage_.Forward(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::CloneRenderPass::Process_vkCreateRenderPass(const ApiCallInfo&      call_info,
+                                                                             args::CreateRenderPass& args)
+{
+    ProcessCreateRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::CloneRenderPass::Process_vkCreateRenderPass2(const ApiCallInfo&       call_info,
+                                                                              args::CreateRenderPass2& args)
+{
+    ProcessCreateRenderPass(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::CloneRenderPass::Process_vkCreateRenderPass2KHR(const ApiCallInfo&          call_info,
+                                                                                 args::CreateRenderPass2KHR& args)
+{
+    ProcessCreateRenderPass(call_info, args);
+}
+
 // Helpers
+
+void VulkanStageIsolateDrawCall::Open(Instance& instance)
+{
+    instance.active        = true;
+    instance.split_pending = false;
+
+    // The bytes hold the app's values, so each later part starts from them and not from the edits of the first part.
+    const CallBytes& bytes = GetCurrentCallBytes();
+    instance.begin_call_id = bytes.call_id;
+    instance.begin_bytes.assign(bytes.parameter_buffer, bytes.parameter_buffer + bytes.buffer_size);
+}
 
 VulkanStageIsolateDrawCall::Instance* VulkanStageIsolateDrawCall::FindInstance(format::HandleId command_buffer_id)
 {
@@ -319,21 +632,30 @@ VulkanStageIsolateDrawCall::Instance* VulkanStageIsolateDrawCall::FindActiveInst
     return (instance != nullptr && instance->active) ? instance : nullptr;
 }
 
+const VulkanStageIsolateDrawCall::RenderPassClones*
+VulkanStageIsolateDrawCall::FindClones(format::HandleId render_pass_id) const
+{
+    auto entry = render_pass_to_clones_map_.find(render_pass_id);
+    return (entry != render_pass_to_clones_map_.end()) ? &entry->second : nullptr;
+}
+
 void VulkanStageIsolateDrawCall::Split(format::HandleId   command_buffer_id,
                                        Instance&          instance,
                                        const ApiCallInfo& call_info)
 {
     instance.split_pending = false;
 
-    // The end matches the begin, because vkCmdEndRendering needs Vulkan 1.3 and vkCmdEndRenderingKHR the extension.
-    const format::ApiCallId end_call_id = (instance.begin_call_id == format::ApiCallId::ApiCall_vkCmdBeginRenderingKHR)
-                                              ? format::ApiCallId::ApiCall_vkCmdEndRenderingKHR
-                                              : format::ApiCallId::ApiCall_vkCmdEndRendering;
+    const format::ApiCallId end_call_id = GetEndCallId(instance.begin_call_id);
+    Emit(end_call_id, call_info, EncodeEnd(end_call_id, command_buffer_id).GetBytes());
 
-    Emit(end_call_id, call_info, EncodeEndRendering(command_buffer_id).GetBytes());
-    Emit(format::ApiCallId::ApiCall_vkCmdPipelineBarrier,
-         call_info,
-         EncodeAttachmentBarrier(command_buffer_id).GetBytes());
+    // The load clone of a render pass carries its own dependency on the part before it.
+    if (IsDynamicRendering(instance.begin_call_id))
+    {
+        Emit(format::ApiCallId::ApiCall_vkCmdPipelineBarrier,
+             call_info,
+             EncodeAttachmentBarrier(command_buffer_id).GetBytes());
+    }
+
     rebegin_.Send(instance.begin_call_id, call_info, instance.begin_bytes);
 }
 
