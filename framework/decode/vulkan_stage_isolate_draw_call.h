@@ -77,6 +77,49 @@ class VulkanStageIsolateDrawCall : public VulkanStageCommandBuffer
     void Process_vkCmdEndRendering2EXT(const ApiCallInfo& call_info, args::CmdEndRendering2EXT& args) override;
     void Process_vkCmdEndRendering2KHR(const ApiCallInfo& call_info, args::CmdEndRendering2KHR& args) override;
 
+    // Scopes
+
+    // A query, conditional rendering or transform feedback that begins inside an instance must end inside it. So the
+    // stage counts the open ones, and holds a split back until they end.
+    void Process_vkCmdBeginQuery(const ApiCallInfo& call_info, args::CmdBeginQuery& args) override;
+    void Process_vkCmdBeginQueryIndexedEXT(const ApiCallInfo& call_info, args::CmdBeginQueryIndexedEXT& args) override;
+    void Process_vkCmdEndQuery(const ApiCallInfo& call_info, args::CmdEndQuery& args) override;
+    void Process_vkCmdEndQueryIndexedEXT(const ApiCallInfo& call_info, args::CmdEndQueryIndexedEXT& args) override;
+    void Process_vkCmdBeginConditionalRenderingEXT(const ApiCallInfo&                     call_info,
+                                                   args::CmdBeginConditionalRenderingEXT& args) override;
+    void Process_vkCmdBeginConditionalRendering2EXT(const ApiCallInfo&                      call_info,
+                                                    args::CmdBeginConditionalRendering2EXT& args) override;
+    void Process_vkCmdEndConditionalRenderingEXT(const ApiCallInfo&                   call_info,
+                                                 args::CmdEndConditionalRenderingEXT& args) override;
+    void Process_vkCmdBeginTransformFeedbackEXT(const ApiCallInfo&                  call_info,
+                                                args::CmdBeginTransformFeedbackEXT& args) override;
+    void Process_vkCmdBeginTransformFeedback2EXT(const ApiCallInfo&                   call_info,
+                                                 args::CmdBeginTransformFeedback2EXT& args) override;
+    void Process_vkCmdEndTransformFeedbackEXT(const ApiCallInfo&                call_info,
+                                              args::CmdEndTransformFeedbackEXT& args) override;
+    void Process_vkCmdEndTransformFeedback2EXT(const ApiCallInfo&                 call_info,
+                                               args::CmdEndTransformFeedback2EXT& args) override;
+
+    // Local read state
+
+    // Local read state lives inside one instance, so a new begin would lose it. The stage does not send it again
+    // yet, so it stops splitting an instance that sets it.
+    void Process_vkCmdSetRenderingAttachmentLocations(const ApiCallInfo&                        call_info,
+                                                      args::CmdSetRenderingAttachmentLocations& args) override;
+    void Process_vkCmdSetRenderingAttachmentLocationsKHR(const ApiCallInfo&                           call_info,
+                                                         args::CmdSetRenderingAttachmentLocationsKHR& args) override;
+    void Process_vkCmdSetRenderingInputAttachmentIndices(const ApiCallInfo&                           call_info,
+                                                         args::CmdSetRenderingInputAttachmentIndices& args) override;
+    void
+    Process_vkCmdSetRenderingInputAttachmentIndicesKHR(const ApiCallInfo&                              call_info,
+                                                       args::CmdSetRenderingInputAttachmentIndicesKHR& args) override;
+
+    // Secondary command buffers
+
+    // The render pass stage splits only primaries, so the draws inside a secondary cannot get parts of their own.
+    // Each vkCmdExecuteCommands inside an instance gets one instead, like a draw.
+    void Process_vkCmdExecuteCommands(const ApiCallInfo& call_info, args::CmdExecuteCommands& args) override;
+
   private:
     /// An Instance holds what the stage knows about the render pass instance of one primary command buffer.
     struct Instance
@@ -89,6 +132,10 @@ class VulkanStageIsolateDrawCall : public VulkanStageCommandBuffer
         // A draw marks a split, and the next command inside the instance performs it. A closed instance ignores the
         // mark, so no empty instance follows the last draw. Each begin clears it.
         bool split_pending = false;
+
+        // Queries, conditional rendering and transform feedback that began inside the instance and have not ended.
+        // A split waits while one is open, and keeps its mark for the first command after the last one ends.
+        uint32_t open_scopes = 0;
 
         // A copy of the app's begin, which each later part sends again. The decoded args die at the end of the
         // block, so the stage keeps the bytes.
@@ -184,6 +231,18 @@ class VulkanStageIsolateDrawCall : public VulkanStageCommandBuffer
     template <typename ArgsT>
     void ProcessEnd(const ApiCallInfo& call_info, ArgsT& args);
 
+    // A pending split runs before the begin of a scope, so the scope starts in the part of the draws that it covers.
+    template <typename ArgsT>
+    void ProcessBeginScope(const ApiCallInfo& call_info, ArgsT& args);
+
+    // The scope closes only after the end is forwarded, so the end stays in the part of its begin.
+    template <typename ArgsT>
+    void ProcessEndScope(const ApiCallInfo& call_info, ArgsT& args);
+
+    // A pending split runs before the state is set, so the state reaches the draw that it serves.
+    template <typename ArgsT>
+    void ProcessLocalReadState(const ApiCallInfo& call_info, ArgsT& args);
+
     // Call Open only from the Process_vk* method of the app's begin, because Open saves the bytes of the current call.
     void Open(Instance& instance);
 
@@ -196,6 +255,9 @@ class VulkanStageIsolateDrawCall : public VulkanStageCommandBuffer
 
     // Returns the clones of an app render pass, and nullptr for a render pass that the stage did not clone.
     const RenderPassClones* FindClones(format::HandleId render_pass_id) const;
+
+    // A split that is pending waits while a scope is open, because the scope must end in the part where it began.
+    void SplitIfPending(format::HandleId command_buffer_id, Instance& instance, const ApiCallInfo& call_info);
 
     // Split ends the instance and begins it again, so the command that follows starts a part of its own.
     void Split(format::HandleId command_buffer_id, Instance& instance, const ApiCallInfo& call_info);

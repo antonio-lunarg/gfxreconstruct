@@ -181,6 +181,48 @@ class CallLog : public VulkanConsumer
         lines.push_back("PipelineBarrier " + Name(args.commandBuffer));
     }
 
+    void Process_vkCmdBeginQuery(const ApiCallInfo&, args::CmdBeginQuery& args) override
+    {
+        lines.push_back("BeginQuery " + Name(args.commandBuffer));
+    }
+
+    void Process_vkCmdEndQuery(const ApiCallInfo&, args::CmdEndQuery& args) override
+    {
+        lines.push_back("EndQuery " + Name(args.commandBuffer));
+    }
+
+    void Process_vkCmdBeginConditionalRenderingEXT(const ApiCallInfo&,
+                                                   args::CmdBeginConditionalRenderingEXT& args) override
+    {
+        lines.push_back("BeginConditionalRenderingEXT " + Name(args.commandBuffer));
+    }
+
+    void Process_vkCmdEndConditionalRenderingEXT(const ApiCallInfo&, args::CmdEndConditionalRenderingEXT& args) override
+    {
+        lines.push_back("EndConditionalRenderingEXT " + Name(args.commandBuffer));
+    }
+
+    void Process_vkCmdBeginTransformFeedbackEXT(const ApiCallInfo&, args::CmdBeginTransformFeedbackEXT& args) override
+    {
+        lines.push_back("BeginTransformFeedbackEXT " + Name(args.commandBuffer));
+    }
+
+    void Process_vkCmdEndTransformFeedbackEXT(const ApiCallInfo&, args::CmdEndTransformFeedbackEXT& args) override
+    {
+        lines.push_back("EndTransformFeedbackEXT " + Name(args.commandBuffer));
+    }
+
+    void Process_vkCmdSetRenderingAttachmentLocations(const ApiCallInfo&,
+                                                      args::CmdSetRenderingAttachmentLocations& args) override
+    {
+        lines.push_back("SetRenderingAttachmentLocations " + Name(args.commandBuffer));
+    }
+
+    void Process_vkCmdExecuteCommands(const ApiCallInfo&, args::CmdExecuteCommands& args) override
+    {
+        lines.push_back("ExecuteCommands " + Name(args.commandBuffer));
+    }
+
     // Each state command prints its values, and the values that sit behind pointers too, so a test sees
     // whether a reissue kept them.
 

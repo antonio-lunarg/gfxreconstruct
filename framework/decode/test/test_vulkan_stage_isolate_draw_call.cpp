@@ -134,6 +134,21 @@ class DetailLog : public VulkanConsumer
                 }
             }
         }
+        if constexpr (std::is_same_v<std::decay_t<decltype(info)>, VkRenderPassCreateInfo>)
+        {
+            for (auto* next = static_cast<const VkBaseInStructure*>(info.pNext); next != nullptr; next = next->pNext)
+            {
+                if (next->sType == VK_STRUCTURE_TYPE_RENDER_PASS_MULTIVIEW_CREATE_INFO)
+                {
+                    const auto* multiview = reinterpret_cast<const VkRenderPassMultiviewCreateInfo*>(next);
+                    line += " view offsets";
+                    for (uint32_t i = 0; i < multiview->dependencyCount; ++i)
+                    {
+                        line += " " + std::to_string(multiview->pViewOffsets[i]);
+                    }
+                }
+            }
+        }
         for (uint32_t i = 0; i < info.dependencyCount; ++i)
         {
             const auto& dependency = info.pDependencies[i];
@@ -436,23 +451,52 @@ void PutSubpass(Bytes& bytes, bool version2)
         .Put<uint32_t>(kNullArray);
 }
 
+// The ways in which a render pass of EncodeCreateRenderPass may differ.
+struct RenderPassOptions
+{
+    bool     version2      = false;
+    uint32_t subpass_count = 1;
+    VkResult result        = VK_SUCCESS;
+
+    // A version 1 VkRenderPassMultiviewCreateInfo, with a view offset for the app's one dependency.
+    bool multiview = false;
+};
+
 // A VkRenderPassCreateInfo, or a VkRenderPassCreateInfo2, with a color attachment that moves to the present layout and
 // a depth/stencil attachment. The version 2 depth/stencil attachment gives its stencil aspect layouts of its own. The
 // app's one dependency orders the color writes before the end of the render pass.
-Bytes EncodeCreateRenderPass(format::HandleId render_pass,
-                             bool             version2      = false,
-                             uint32_t         subpass_count = 1,
-                             VkResult         result        = VK_SUCCESS)
+Bytes EncodeCreateRenderPass(format::HandleId render_pass, const RenderPassOptions& options = {})
 {
+    const bool version2 = options.version2;
+
     Bytes bytes;
     bytes.Put<format::HandleId>(kDevice)
         .Put<uint32_t>(kStructPointer) // pCreateInfo
         .Put<uint64_t>(1)
         .Put<uint32_t>(version2 ? VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO_2
-                                : VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO)
-        .Put<uint32_t>(kNullStructPointer) // pNext
-        .Put<uint32_t>(0)                  // flags
-        .Put<uint32_t>(2)                  // attachmentCount
+                                : VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO);
+    if (options.multiview)
+    {
+        bytes
+            .Put<uint32_t>(kStructPointer) // pNext
+            .Put<uint64_t>(7)
+            .Put<uint32_t>(VK_STRUCTURE_TYPE_RENDER_PASS_MULTIVIEW_CREATE_INFO)
+            .Put<uint32_t>(kNullStructPointer)
+            .Put<uint32_t>(1); // subpassCount
+        PutArray(bytes, std::vector<uint32_t>{ 0b11 });
+        bytes.Put<uint32_t>(1); // dependencyCount
+        PutArray(bytes, std::vector<int32_t>{ 0 });
+        bytes
+            .Put<uint32_t>(0) // correlationMaskCount
+            .Put<uint32_t>(kNullArray);
+    }
+    else
+    {
+        bytes.Put<uint32_t>(kNullStructPointer); // pNext
+    }
+    bytes
+        .Put<uint32_t>(0) // flags
+        .Put<uint32_t>(2) // attachmentCount
         .Put<uint32_t>(kStructArray)
         .Put<uint64_t>(2)
         .Put<uint64_t>(2);
@@ -476,6 +520,7 @@ Bytes EncodeCreateRenderPass(format::HandleId render_pass,
                   VK_ATTACHMENT_LOAD_OP_CLEAR,
                   VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
 
+    const uint32_t subpass_count = options.subpass_count;
     bytes.Put<uint32_t>(subpass_count).Put<uint32_t>(kStructArray).Put<uint64_t>(4).Put<uint64_t>(subpass_count);
     for (uint32_t i = 0; i < subpass_count; ++i)
     {
@@ -512,7 +557,7 @@ Bytes EncodeCreateRenderPass(format::HandleId render_pass,
         .Put<uint32_t>(kHandlePointer)     // pRenderPass
         .Put<uint64_t>(6)
         .Put<format::HandleId>(render_pass)
-        .Put<int32_t>(result);
+        .Put<int32_t>(options.result);
     return bytes;
 }
 
@@ -548,6 +593,108 @@ const std::string kLoadDependency =
 
 const std::string kFirstPart = " flags 0 color clear/store color clear/dont_care depth clear/store";
 const std::string kLaterPart = " flags 0 color load/store color clear/dont_care depth load/store";
+
+Bytes EncodeBeginQuery(format::HandleId command_buffer)
+{
+    Bytes bytes;
+    bytes.Put<format::HandleId>(command_buffer)
+        .Put<format::HandleId>(60) // queryPool
+        .Put<uint32_t>(0)          // query
+        .Put<uint32_t>(0);         // flags
+    return bytes;
+}
+
+Bytes EncodeEndQuery(format::HandleId command_buffer)
+{
+    return Bytes().Put<format::HandleId>(command_buffer).Put<format::HandleId>(60).Put<uint32_t>(0);
+}
+
+Bytes EncodeBeginConditionalRendering(format::HandleId command_buffer)
+{
+    Bytes bytes;
+    bytes.Put<format::HandleId>(command_buffer)
+        .Put<uint32_t>(kStructPointer) // pConditionalRenderingBegin
+        .Put<uint64_t>(1)
+        .Put<uint32_t>(VK_STRUCTURE_TYPE_CONDITIONAL_RENDERING_BEGIN_INFO_EXT)
+        .Put<uint32_t>(kNullStructPointer)
+        .Put<format::HandleId>(61) // buffer
+        .Put<uint64_t>(0)          // offset
+        .Put<uint32_t>(0);         // flags
+    return bytes;
+}
+
+// Also the bytes of vkCmdEndConditionalRenderingEXT.
+Bytes EncodeCommandBufferOnly(format::HandleId command_buffer)
+{
+    return Bytes().Put<format::HandleId>(command_buffer);
+}
+
+// Also the bytes of vkCmdEndTransformFeedbackEXT. No counter buffers.
+Bytes EncodeTransformFeedback(format::HandleId command_buffer)
+{
+    Bytes bytes;
+    bytes.Put<format::HandleId>(command_buffer)
+        .Put<uint32_t>(0) // firstCounterBuffer
+        .Put<uint32_t>(0) // counterBufferCount
+        .Put<uint32_t>(kNullArray)
+        .Put<uint32_t>(kNullArray);
+    return bytes;
+}
+
+// One way to open and close a scope inside an instance, with the names that CallLog prints for it.
+struct ScopeCalls
+{
+    std::string       begin_name;
+    format::ApiCallId begin_id;
+    Bytes (*encode_begin)(format::HandleId);
+    std::string       end_name;
+    format::ApiCallId end_id;
+    Bytes (*encode_end)(format::HandleId);
+};
+
+const std::vector<ScopeCalls> kScopeCalls = {
+    { "BeginQuery",
+      format::ApiCall_vkCmdBeginQuery,
+      EncodeBeginQuery,
+      "EndQuery",
+      format::ApiCall_vkCmdEndQuery,
+      EncodeEndQuery },
+    { "BeginConditionalRenderingEXT",
+      format::ApiCall_vkCmdBeginConditionalRenderingEXT,
+      EncodeBeginConditionalRendering,
+      "EndConditionalRenderingEXT",
+      format::ApiCall_vkCmdEndConditionalRenderingEXT,
+      EncodeCommandBufferOnly },
+    { "BeginTransformFeedbackEXT",
+      format::ApiCall_vkCmdBeginTransformFeedbackEXT,
+      EncodeTransformFeedback,
+      "EndTransformFeedbackEXT",
+      format::ApiCall_vkCmdEndTransformFeedbackEXT,
+      EncodeTransformFeedback },
+};
+
+// No color attachment locations.
+Bytes EncodeSetRenderingAttachmentLocations(format::HandleId command_buffer)
+{
+    Bytes bytes;
+    bytes.Put<format::HandleId>(command_buffer)
+        .Put<uint32_t>(kStructPointer) // pLocationInfo
+        .Put<uint64_t>(1)
+        .Put<uint32_t>(VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_LOCATION_INFO)
+        .Put<uint32_t>(kNullStructPointer)
+        .Put<uint32_t>(0) // colorAttachmentCount
+        .Put<uint32_t>(kNullArray);
+    return bytes;
+}
+
+// Executes secondary command buffer 20.
+Bytes EncodeExecuteCommands(format::HandleId command_buffer)
+{
+    Bytes bytes;
+    bytes.Put<format::HandleId>(command_buffer).Put<uint32_t>(1);
+    PutArray(bytes, std::vector<format::HandleId>{ 20 });
+    return bytes;
+}
 
 } // namespace
 
@@ -917,7 +1064,7 @@ TEST_CASE("Draw stage clones a version 2 render pass with the layouts of its ste
     INFO(name);
 
     Rig rig;
-    rig.Send(call_id, EncodeCreateRenderPass(kRenderPass, true));
+    rig.Send(call_id, EncodeCreateRenderPass(kRenderPass, { .version2 = true }));
 
     // The load clone starts the stencil aspect in its final layout too.
     CHECK(rig.details.lines ==
@@ -935,13 +1082,13 @@ TEST_CASE("Draw stage does not clone a render pass with two subpasses or one tha
 
     SECTION("two subpasses")
     {
-        rig.Send(format::ApiCall_vkCreateRenderPass, EncodeCreateRenderPass(kRenderPass, false, 2));
+        rig.Send(format::ApiCall_vkCreateRenderPass, EncodeCreateRenderPass(kRenderPass, { .subpass_count = 2 }));
     }
 
     SECTION("failed")
     {
         rig.Send(format::ApiCall_vkCreateRenderPass,
-                 EncodeCreateRenderPass(kRenderPass, false, 1, VK_ERROR_OUT_OF_HOST_MEMORY));
+                 EncodeCreateRenderPass(kRenderPass, { .result = VK_ERROR_OUT_OF_HOST_MEMORY }));
     }
 
     REQUIRE(rig.details.lines.size() == 1);
@@ -1035,4 +1182,190 @@ TEST_CASE("Isolate stages give each draw of a render pass a submit", "[stage][is
                            });
 
     CHECK(rig.SubmitLines({ { .command_buffers = { 10 } } }) == Lines{ "Submit [10] count 1", "Submit [S1] count 1" });
+}
+
+// Where the stage does not split
+
+TEST_CASE("Draw stage holds a split back while a scope that began inside the instance is open", "[stage][isolate_draw]")
+{
+    for (const ScopeCalls& calls : kScopeCalls)
+    {
+        INFO(calls.begin_name);
+
+        Rig rig;
+        rig.Allocate({ 10 });
+        rig.Begin(10);
+        BeginRendering(rig, 10);
+        rig.Draw(10);
+        rig.Send(calls.begin_id, calls.encode_begin(10));
+        rig.Draw(10);
+        rig.Draw(10);
+        rig.Send(calls.end_id, calls.encode_end(10));
+        rig.Draw(10);
+        EndRendering(rig, 10);
+
+        // The scope opens the second part, its draws and its end stay there, and the first command after it splits.
+        CHECK(rig.log.lines == Lines{
+                                   "Allocate 1 2 primary 10",
+                                   "Begin 10 flags 0",
+                                   "BeginRendering 10",
+                                   "Draw 10",
+                                   "EndRendering 10",
+                                   "PipelineBarrier 10",
+                                   "BeginRendering 10",
+                                   calls.begin_name + " 10",
+                                   "Draw 10",
+                                   "Draw 10",
+                                   calls.end_name + " 10",
+                                   "EndRendering 10",
+                                   "PipelineBarrier 10",
+                                   "BeginRendering 10",
+                                   "Draw 10",
+                                   "EndRendering 10",
+                               });
+    }
+}
+
+TEST_CASE("Draw stage splits inside a scope that began outside the instance", "[stage][isolate_draw]")
+{
+    Rig rig;
+    rig.Allocate({ 10 });
+    rig.Begin(10);
+    rig.Send(format::ApiCall_vkCmdBeginQuery, EncodeBeginQuery(10));
+    BeginRendering(rig, 10);
+    rig.Draw(10);
+    rig.Draw(10);
+    EndRendering(rig, 10);
+    rig.Send(format::ApiCall_vkCmdEndQuery, EncodeEndQuery(10));
+
+    // A query that began outside the instance ends outside it too, so the parts may split it.
+    CHECK(rig.log.lines == Lines{
+                               "Allocate 1 2 primary 10",
+                               "Begin 10 flags 0",
+                               "BeginQuery 10",
+                               "BeginRendering 10",
+                               "Draw 10",
+                               "EndRendering 10",
+                               "PipelineBarrier 10",
+                               "BeginRendering 10",
+                               "Draw 10",
+                               "EndRendering 10",
+                               "EndQuery 10",
+                           });
+}
+
+TEST_CASE("Draw stage starts each instance with no open scope", "[stage][isolate_draw]")
+{
+    Rig rig;
+    rig.Allocate({ 10 });
+    rig.Begin(10);
+    BeginRendering(rig, 10);
+    rig.Send(format::ApiCall_vkCmdBeginQuery, EncodeBeginQuery(10));
+    rig.Draw(10);
+    EndRendering(rig, 10);
+    rig.log.lines.clear();
+    BeginRendering(rig, 10);
+    rig.Draw(10);
+    rig.Draw(10);
+
+    // The app broke a Vulkan rule when it left the query open, but that must not stop the splits of later instances.
+    CHECK(rig.log.lines == Lines{
+                               "BeginRendering 10",
+                               "Draw 10",
+                               "EndRendering 10",
+                               "PipelineBarrier 10",
+                               "BeginRendering 10",
+                               "Draw 10",
+                           });
+}
+
+TEST_CASE("Draw stage keeps a dynamic rendering instance that suspends or resumes whole", "[stage][isolate_draw]")
+{
+    const VkRenderingFlags flags = GENERATE(VK_RENDERING_SUSPENDING_BIT, VK_RENDERING_RESUMING_BIT);
+
+    Rig rig;
+    rig.Allocate({ 10 });
+    rig.Begin(10);
+    rig.Send(format::ApiCall_vkCmdBeginRendering, EncodeRendering(10, flags));
+    rig.Draw(10);
+    rig.Draw(10);
+    EndRendering(rig, 10);
+
+    // The begin passes through untouched, because no later part needs what it stores.
+    CHECK(rig.log.lines == Lines{
+                               "Allocate 1 2 primary 10",
+                               "Begin 10 flags 0",
+                               "BeginRendering 10",
+                               "Draw 10",
+                               "Draw 10",
+                               "EndRendering 10",
+                           });
+    CHECK(rig.details.lines == Lines{ "BeginRendering flags " + std::to_string(flags) +
+                                      " color clear/dont_care color clear/dont_care depth clear/dont_care" });
+}
+
+TEST_CASE("Draw stage stops splitting an instance that sets local read state", "[stage][isolate_draw]")
+{
+    Rig rig;
+    rig.Allocate({ 10 });
+    rig.Begin(10);
+    BeginRendering(rig, 10);
+    rig.Draw(10);
+    rig.Send(format::ApiCall_vkCmdSetRenderingAttachmentLocations, EncodeSetRenderingAttachmentLocations(10));
+    rig.Draw(10);
+    rig.Draw(10);
+    EndRendering(rig, 10);
+
+    // The state serves the draws after it, so it opens the second part, and those draws stay together.
+    CHECK(rig.log.lines == Lines{
+                               "Allocate 1 2 primary 10",
+                               "Begin 10 flags 0",
+                               "BeginRendering 10",
+                               "Draw 10",
+                               "EndRendering 10",
+                               "PipelineBarrier 10",
+                               "BeginRendering 10",
+                               "SetRenderingAttachmentLocations 10",
+                               "Draw 10",
+                               "Draw 10",
+                               "EndRendering 10",
+                           });
+}
+
+TEST_CASE("Draw stage gives each vkCmdExecuteCommands of an instance a part of its own", "[stage][isolate_draw]")
+{
+    Rig rig;
+    rig.Allocate({ 10 });
+    rig.Begin(10);
+    rig.Send(format::ApiCall_vkCmdBeginRendering,
+             EncodeRendering(10, VK_RENDERING_CONTENTS_SECONDARY_COMMAND_BUFFERS_BIT));
+    rig.Send(format::ApiCall_vkCmdExecuteCommands, EncodeExecuteCommands(10));
+    rig.Send(format::ApiCall_vkCmdExecuteCommands, EncodeExecuteCommands(10));
+    EndRendering(rig, 10);
+
+    CHECK(rig.log.lines == Lines{
+                               "Allocate 1 2 primary 10",
+                               "Begin 10 flags 0",
+                               "BeginRendering 10",
+                               "ExecuteCommands 10",
+                               "EndRendering 10",
+                               "PipelineBarrier 10",
+                               "BeginRendering 10",
+                               "ExecuteCommands 10",
+                               "EndRendering 10",
+                           });
+}
+
+TEST_CASE("Draw stage gives the load clone a view offset for its dependency", "[stage][isolate_draw]")
+{
+    Rig rig;
+    rig.Send(format::ApiCall_vkCreateRenderPass, EncodeCreateRenderPass(kRenderPass, { .multiview = true }));
+
+    // The multiview info must list as many view offsets as the create info lists dependencies.
+    CHECK(rig.details.lines ==
+          Lines{
+              "CreateRenderPass 70" + kAppAttachments + " view offsets 0" + kAppDependency,
+              "CreateRenderPass R1" + kStoreAttachments + " view offsets 0" + kAppDependency,
+              "CreateRenderPass R2" + kLoadAttachments + " view offsets 0 0" + kAppDependency + kLoadDependency,
+          });
 }

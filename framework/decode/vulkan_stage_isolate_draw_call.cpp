@@ -24,6 +24,7 @@
 
 #include "encode/parameter_encoder.h"
 #include "generated/generated_vulkan_decoder.h"
+#include "util/logging.h"
 #include "util/memory_output_stream.h"
 
 #include <algorithm>
@@ -218,6 +219,35 @@ void SetCloneOps(VkAttachmentDescription2& attachment, bool load)
     }
 }
 
+// A VkRenderPassMultiviewCreateInfo that lists view offsets must list one for each dependency, so the load clone's
+// extra dependency needs one too. Offset 0 suits it, because the dependency is not view-local.
+void AddViewOffset(VkRenderPassCreateInfo& create_info)
+{
+    // The decoder owns the chain in the decode arena, so the clone may edit it.
+    for (auto* next = reinterpret_cast<VkBaseOutStructure*>(const_cast<void*>(create_info.pNext)); next != nullptr;
+         next       = next->pNext)
+    {
+        if (next->sType != VK_STRUCTURE_TYPE_RENDER_PASS_MULTIVIEW_CREATE_INFO)
+        {
+            continue;
+        }
+
+        auto* multiview = reinterpret_cast<VkRenderPassMultiviewCreateInfo*>(next);
+        if (multiview->dependencyCount == 0)
+        {
+            continue;
+        }
+
+        int32_t* view_offsets = DecodeAllocator::Allocate<int32_t>(multiview->dependencyCount + 1);
+        std::copy_n(multiview->pViewOffsets, multiview->dependencyCount, view_offsets);
+        multiview->pViewOffsets = view_offsets;
+        ++multiview->dependencyCount;
+    }
+}
+
+// The version 2 create info keeps the view offset in each dependency.
+void AddViewOffset(VkRenderPassCreateInfo2&) {}
+
 // MakeClone edits a decoded create info into the store or the load clone.
 //
 // The load clone begins with a layout change from the app's final layout. That change runs after the first scope of
@@ -258,6 +288,8 @@ void MakeClone(MetaCreateInfoT& meta_create_info, bool load)
 
     create_info.pDependencies = dependencies;
     ++create_info.dependencyCount;
+
+    AddViewOffset(create_info);
 }
 
 } // namespace
@@ -316,23 +348,17 @@ void VulkanStageIsolateDrawCall::Process_vkBeginCommandBuffer(const ApiCallInfo&
 
 void VulkanStageIsolateDrawCall::OnCommand(const ApiCallInfo& call_info, format::HandleId& command_buffer_id)
 {
-    Instance* instance = FindActiveInstance(command_buffer_id);
-    if (instance != nullptr && instance->split_pending)
+    if (Instance* instance = FindActiveInstance(command_buffer_id))
     {
-        Split(command_buffer_id, *instance, call_info);
+        SplitIfPending(command_buffer_id, *instance, call_info);
     }
 }
 
 void VulkanStageIsolateDrawCall::OnDraw(const ApiCallInfo& call_info, format::HandleId& command_buffer_id)
 {
-    Instance* instance = FindActiveInstance(command_buffer_id);
-    if (instance != nullptr)
+    if (Instance* instance = FindActiveInstance(command_buffer_id))
     {
-        if (instance->split_pending)
-        {
-            Split(command_buffer_id, *instance, call_info);
-        }
-
+        SplitIfPending(command_buffer_id, *instance, call_info);
         instance->split_pending = true;
     }
 }
@@ -344,9 +370,16 @@ void VulkanStageIsolateDrawCall::ProcessCreateRenderPass(const ApiCallInfo& call
 {
     Forward(call_info, args);
 
-    // A render pass with more subpasses needs a clone for each subpass that a part can resume in.
-    if (args.result != VK_SUCCESS || args.pCreateInfo.GetPointer()->subpassCount != 1)
+    if (args.result != VK_SUCCESS)
     {
+        return;
+    }
+
+    // A render pass with more subpasses needs a clone for each subpass that a part can resume in.
+    if (args.pCreateInfo.GetPointer()->subpassCount != 1)
+    {
+        GFXRECON_LOG_WARNING_ONCE("Isolating draw calls keeps each instance of a render pass with more than one "
+                                  "subpass whole, so its draws share one submit");
         return;
     }
 
@@ -458,7 +491,17 @@ void VulkanStageIsolateDrawCall::Process_vkCmdEndRenderPass2KHR(const ApiCallInf
 template <typename ArgsT>
 void VulkanStageIsolateDrawCall::ProcessBeginRendering(const ApiCallInfo& call_info, ArgsT& args)
 {
-    if (Instance* instance = FindInstance(args.commandBuffer))
+    // A suspended instance goes on in the next begin, which must resume it. A split in between would end it instead.
+    const VkRenderingFlags suspend_or_resume = VK_RENDERING_SUSPENDING_BIT | VK_RENDERING_RESUMING_BIT;
+    const bool             whole             = (args.pRenderingInfo.GetPointer()->flags & suspend_or_resume) != 0;
+    if (whole)
+    {
+        GFXRECON_LOG_WARNING_ONCE("Isolating draw calls keeps each dynamic rendering instance that suspends or resumes "
+                                  "whole, so its draws share one submit");
+    }
+
+    Instance* instance = FindInstance(args.commandBuffer);
+    if (instance != nullptr && !whole)
     {
         Open(*instance);
         SetAttachmentOps(*args.pRenderingInfo.GetMetaStructPointer(), false);
@@ -511,6 +554,150 @@ void VulkanStageIsolateDrawCall::Process_vkCmdEndRendering2KHR(const ApiCallInfo
                                                                args::CmdEndRendering2KHR& args)
 {
     ProcessEnd(call_info, args);
+}
+
+// Scopes
+
+template <typename ArgsT>
+void VulkanStageIsolateDrawCall::ProcessBeginScope(const ApiCallInfo& call_info, ArgsT& args)
+{
+    ProcessCommand(call_info, args);
+
+    // A scope that began outside the instance ends outside it too, so only one that begins inside holds splits back.
+    if (Instance* instance = FindActiveInstance(args.commandBuffer))
+    {
+        ++instance->open_scopes;
+    }
+}
+
+template <typename ArgsT>
+void VulkanStageIsolateDrawCall::ProcessEndScope(const ApiCallInfo& call_info, ArgsT& args)
+{
+    ProcessCommand(call_info, args);
+
+    Instance* instance = FindActiveInstance(args.commandBuffer);
+    if (instance != nullptr && instance->open_scopes > 0)
+    {
+        --instance->open_scopes;
+    }
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginQuery(const ApiCallInfo& call_info, args::CmdBeginQuery& args)
+{
+    ProcessBeginScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginQueryIndexedEXT(const ApiCallInfo&             call_info,
+                                                                   args::CmdBeginQueryIndexedEXT& args)
+{
+    ProcessBeginScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdEndQuery(const ApiCallInfo& call_info, args::CmdEndQuery& args)
+{
+    ProcessEndScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdEndQueryIndexedEXT(const ApiCallInfo&           call_info,
+                                                                 args::CmdEndQueryIndexedEXT& args)
+{
+    ProcessEndScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginConditionalRenderingEXT(const ApiCallInfo& call_info,
+                                                                           args::CmdBeginConditionalRenderingEXT& args)
+{
+    ProcessBeginScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginConditionalRendering2EXT(
+    const ApiCallInfo& call_info, args::CmdBeginConditionalRendering2EXT& args)
+{
+    ProcessBeginScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdEndConditionalRenderingEXT(const ApiCallInfo&                   call_info,
+                                                                         args::CmdEndConditionalRenderingEXT& args)
+{
+    ProcessEndScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginTransformFeedbackEXT(const ApiCallInfo&                  call_info,
+                                                                        args::CmdBeginTransformFeedbackEXT& args)
+{
+    ProcessBeginScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdBeginTransformFeedback2EXT(const ApiCallInfo&                   call_info,
+                                                                         args::CmdBeginTransformFeedback2EXT& args)
+{
+    ProcessBeginScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdEndTransformFeedbackEXT(const ApiCallInfo&                call_info,
+                                                                      args::CmdEndTransformFeedbackEXT& args)
+{
+    ProcessEndScope(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdEndTransformFeedback2EXT(const ApiCallInfo&                 call_info,
+                                                                       args::CmdEndTransformFeedback2EXT& args)
+{
+    ProcessEndScope(call_info, args);
+}
+
+// Local read state
+
+template <typename ArgsT>
+void VulkanStageIsolateDrawCall::ProcessLocalReadState(const ApiCallInfo& call_info, ArgsT& args)
+{
+    ProcessCommand(call_info, args);
+
+    if (Instance* instance = FindActiveInstance(args.commandBuffer))
+    {
+        GFXRECON_LOG_WARNING_ONCE("Isolating draw calls keeps the draws after vkCmdSetRenderingAttachmentLocations or "
+                                  "vkCmdSetRenderingInputAttachmentIndices in one submit, because a new begin would "
+                                  "lose that state");
+        instance->active = false;
+    }
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdSetRenderingAttachmentLocations(
+    const ApiCallInfo& call_info, args::CmdSetRenderingAttachmentLocations& args)
+{
+    ProcessLocalReadState(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdSetRenderingAttachmentLocationsKHR(
+    const ApiCallInfo& call_info, args::CmdSetRenderingAttachmentLocationsKHR& args)
+{
+    ProcessLocalReadState(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdSetRenderingInputAttachmentIndices(
+    const ApiCallInfo& call_info, args::CmdSetRenderingInputAttachmentIndices& args)
+{
+    ProcessLocalReadState(call_info, args);
+}
+
+void VulkanStageIsolateDrawCall::Process_vkCmdSetRenderingInputAttachmentIndicesKHR(
+    const ApiCallInfo& call_info, args::CmdSetRenderingInputAttachmentIndicesKHR& args)
+{
+    ProcessLocalReadState(call_info, args);
+}
+
+// Secondary command buffers
+
+void VulkanStageIsolateDrawCall::Process_vkCmdExecuteCommands(const ApiCallInfo&        call_info,
+                                                              args::CmdExecuteCommands& args)
+{
+    if (FindActiveInstance(args.commandBuffer) != nullptr)
+    {
+        GFXRECON_LOG_WARNING_ONCE("Isolating draw calls keeps the draws of a secondary command buffer in the submit "
+                                  "of their vkCmdExecuteCommands");
+    }
+
+    ProcessDraw(call_info, args);
 }
 
 // CopyEditor
@@ -613,6 +800,7 @@ void VulkanStageIsolateDrawCall::Open(Instance& instance)
 {
     instance.active        = true;
     instance.split_pending = false;
+    instance.open_scopes   = 0;
 
     // The bytes hold the app's values, so each later part starts from them and not from the edits of the first part.
     const CallBytes& bytes = GetCurrentCallBytes();
@@ -637,6 +825,26 @@ VulkanStageIsolateDrawCall::FindClones(format::HandleId render_pass_id) const
 {
     auto entry = render_pass_to_clones_map_.find(render_pass_id);
     return (entry != render_pass_to_clones_map_.end()) ? &entry->second : nullptr;
+}
+
+void VulkanStageIsolateDrawCall::SplitIfPending(format::HandleId   command_buffer_id,
+                                                Instance&          instance,
+                                                const ApiCallInfo& call_info)
+{
+    if (!instance.split_pending)
+    {
+        return;
+    }
+
+    if (instance.open_scopes > 0)
+    {
+        GFXRECON_LOG_WARNING_ONCE("Isolating draw calls keeps the draws inside a query, conditional rendering or "
+                                  "transform feedback in one submit, because each must end in the instance where it "
+                                  "began");
+        return;
+    }
+
+    Split(command_buffer_id, instance, call_info);
 }
 
 void VulkanStageIsolateDrawCall::Split(format::HandleId   command_buffer_id,
