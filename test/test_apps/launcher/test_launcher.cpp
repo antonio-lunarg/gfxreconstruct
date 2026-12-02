@@ -31,6 +31,7 @@
 #include <shader_objects_app.h>
 #include <sparse_resources_app.h>
 #include <debug_utils_app.h>
+#include <isolate_draw_calls_app.h>
 #include <isolate_render_passes_app.h>
 #include <serialize_compute_and_transfer_app.h>
 #include <serialize_queue_submissions_app.h>
@@ -73,6 +74,7 @@ static const char* kAppNames[] = {
     "acquired-image",
     "debug-utils",
     "host-image-copy",
+    "isolate-draw-calls",
     "isolate-render-passes",
     "serialize-compute-and-transfer",
     "serialize-queue-submissions",
@@ -173,6 +175,10 @@ CreateTestApp(std::unique_ptr<gfxrecon::application::Application> application,
     else if (app_name == "host-image-copy")
     {
         app = std::make_unique<gfxrecon::test_app::host_image_copy::App>();
+    }
+    else if (app_name == "isolate-draw-calls")
+    {
+        app = std::make_unique<gfxrecon::test_app::isolate_draw_calls::App>();
     }
     else if (app_name == "isolate-render-passes")
     {

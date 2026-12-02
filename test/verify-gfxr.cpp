@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 #include <fstream>
 #include <filesystem>
+#include <functional>
 #include <set>
 #include <system_error>
 #include <nlohmann/json.hpp>
@@ -549,17 +550,20 @@ void replay_and_count_recapture(const char*                      test_name,
     ASSERT_NO_FATAL_FAILURE(count_calls_in_json(recapture_json_path, function_names, counts));
 }
 
-static void count_render_passes_per_submit_in_json(const std::filesystem::path& json_path,
-                                                   std::vector<uint32_t>&       render_passes)
+// Counts the commands that is_counted picks in the command buffers of each vkQueueSubmit or vkQueueSubmit2 call. The
+// per submit tests need one count per call, in call order.
+static void count_commands_per_submit_in_json(const std::filesystem::path&                   json_path,
+                                              const std::function<bool(const std::string&)>& is_counted,
+                                              std::vector<uint32_t>&                         counts)
 {
     std::ifstream json_file{ json_path };
     ASSERT_TRUE(json_file.is_open()) << "converted json file: " << json_path << " would not open";
 
     auto json = nlohmann::json::parse(json_file);
 
-    render_passes.clear();
+    counts.clear();
 
-    // The render passes recorded so far, keyed by command buffer handle.
+    // The counted commands recorded so far, keyed by command buffer handle.
     std::map<uint64_t, uint32_t> recorded;
 
     for (const auto& block : json)
@@ -577,8 +581,7 @@ static void count_render_passes_per_submit_in_json(const std::filesystem::path& 
         {
             recorded[args.at("commandBuffer").get<uint64_t>()] = 0;
         }
-        else if (function_name.rfind("vkCmdBeginRenderPass", 0) == 0 ||
-                 function_name.rfind("vkCmdBeginRendering", 0) == 0)
+        else if (is_counted(function_name))
         {
             ++recorded[args.at("commandBuffer").get<uint64_t>()];
         }
@@ -602,7 +605,7 @@ static void count_render_passes_per_submit_in_json(const std::filesystem::path& 
                     }
                 }
             }
-            render_passes.push_back(count);
+            counts.push_back(count);
         }
     }
 }
@@ -616,7 +619,27 @@ void replay_and_count_render_passes_per_submit(const char*              test_nam
     ASSERT_NO_FATAL_FAILURE(
         replay_and_convert_recapture(test_name, extra_replay_args, recapture_suffix, recapture_json_path));
 
-    ASSERT_NO_FATAL_FAILURE(count_render_passes_per_submit_in_json(recapture_json_path, render_passes));
+    // A render pass instance has exactly one begin, so counting begins counts instances.
+    auto is_begin = [](const std::string& name) {
+        return name.rfind("vkCmdBeginRenderPass", 0) == 0 || name.rfind("vkCmdBeginRendering", 0) == 0;
+    };
+
+    ASSERT_NO_FATAL_FAILURE(count_commands_per_submit_in_json(recapture_json_path, is_begin, render_passes));
+}
+
+void replay_and_count_draws_per_submit(const char*              test_name,
+                                       std::vector<std::string> extra_replay_args,
+                                       const std::string&       recapture_suffix,
+                                       std::vector<uint32_t>&   draws)
+{
+    std::filesystem::path recapture_json_path;
+    ASSERT_NO_FATAL_FAILURE(
+        replay_and_convert_recapture(test_name, extra_replay_args, recapture_suffix, recapture_json_path));
+
+    // Every draw command starts with vkCmdDraw, from vkCmdDraw to vkCmdDrawMeshTasksIndirectCountEXT.
+    auto is_draw = [](const std::string& name) { return name.rfind("vkCmdDraw", 0) == 0; };
+
+    ASSERT_NO_FATAL_FAILURE(count_commands_per_submit_in_json(recapture_json_path, is_draw, draws));
 }
 
 // The state commands that VulkanStageIsolateRenderPass reissues in each part of a split command buffer.
@@ -624,6 +647,9 @@ static const std::set<std::string> kStateCommands = {
     "vkCmdBindPipeline",  "vkCmdBindDescriptorSets", "vkCmdBindVertexBuffers", "vkCmdBindIndexBuffer",
     "vkCmdPushConstants", "vkCmdSetViewport",        "vkCmdSetScissor",
 };
+
+// The arguments of the state commands that name objects.
+static const std::set<std::string> kStateHandleArgs = { "pipeline", "layout", "pDescriptorSets", "buffer", "pBuffers" };
 
 static void record_draw_states_in_json(const std::filesystem::path& json_path, std::vector<DrawCallState>& draw_states)
 {
@@ -636,6 +662,15 @@ static void record_draw_states_in_json(const std::filesystem::path& json_path, s
 
     // Keyed by the command buffer handle each command was recorded into.
     std::map<uint64_t, DrawCallState> state;
+
+    // A recapture numbers handles in creation order, so an object that only one replay creates, such as a clone render
+    // pass, shifts the handles of all later objects. Each handle becomes the order in which state commands first name
+    // it, which two replays of the same capture share.
+    std::map<uint64_t, uint64_t> handle_ranks;
+    auto                         rank = [&handle_ranks](nlohmann::json& handle) {
+        auto entry = handle_ranks.emplace(handle.get<uint64_t>(), handle_ranks.size()).first;
+        handle     = entry->second;
+    };
 
     for (const auto& block : json)
     {
@@ -678,6 +713,26 @@ static void record_draw_states_in_json(const std::filesystem::path& json_path, s
             nlohmann::json described = *args;
             // Command buffer handles may differ.
             described.erase("commandBuffer");
+
+            for (const auto& arg : kStateHandleArgs)
+            {
+                auto value = described.find(arg);
+                if (value == described.end())
+                {
+                    continue;
+                }
+                if (value->is_array())
+                {
+                    for (auto& handle : *value)
+                    {
+                        rank(handle);
+                    }
+                }
+                else
+                {
+                    rank(*value);
+                }
+            }
 
             // Concatenate the states of the same commands, Eg: multiple `vkCmdSetViewports` with different ranges.
             // Since reissuing doesn't reorder the states and just replays in order, the order of commands being
