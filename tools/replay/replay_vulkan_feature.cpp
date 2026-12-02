@@ -112,6 +112,7 @@ const char kSerializeQueueSubmissions[]             = "--serialize-queue-submiss
 const char kReplayEventPluginPath[]                 = "--replay-event-plugin-path";
 const char kReplayEventPluginParams[]               = "--replay-event-plugin-params";
 const char kIsolateRenderPasses[]                   = "--isolate-render-passes";
+const char kIsolateDrawCalls[]                      = "--isolate-draw-calls";
 const char kSerializeComputeAndTransfer[]           = "--serialize-compute-and-transfer";
 const char kOmitNullHardwareBuffersShortOption[]    = "--onhb";
 const char kOmitNullHardwareBuffersLongOption[]     = "--omit-null-hardware-buffers";
@@ -500,6 +501,7 @@ GetVulkanReplayOptions(const gfxrecon::util::ArgumentParser&           arg_parse
     replay_options.replay_event_plugin_path       = arg_parser.GetArgumentValue(kReplayEventPluginPath);
     replay_options.replay_event_plugin_params     = arg_parser.GetArgumentValue(kReplayEventPluginParams);
     replay_options.isolate_render_passes          = arg_parser.IsOptionSet(kIsolateRenderPasses);
+    replay_options.isolate_draw_calls             = arg_parser.IsOptionSet(kIsolateDrawCalls);
     replay_options.serialize_compute_and_transfer = arg_parser.IsOptionSet(kSerializeComputeAndTransfer);
 
     replay_options.screenshot_apply_prerotation = arg_parser.IsOptionSet(kScreenshotApplyPrerotationArgument);
@@ -717,6 +719,15 @@ std::vector<util::FeatureOptionDesc> ReplayVulkanFeature::GetOptionDescs() const
                  "Add --idle-before-submit to run each submit after the previous one finishes." },
                false,
                kIsolateRenderPasses },
+             { "",
+               { "Put each draw call in its own render pass instance and its own queue submit. This",
+                 "includes --isolate-render-passes. Each instance loads and stores every attachment, so",
+                 "a profile of one submit measures the draw and that attachment traffic. Some draws",
+                 "share a submit, such as the draws inside a query or a render pass with more than one",
+                 "subpass, and replay logs a warning when that happens. Add --idle-before-submit to run",
+                 "each submit after the previous one finishes." },
+               false,
+               kIsolateDrawCalls },
              { "<level>",
                { "The highest debug messenger severity level to report. The levels are",
                  "debug, info, warning, and error. The default is warning." },
@@ -801,17 +812,29 @@ void ReplayVulkanFeature::RegisterDecodeComponents(graphics::FpsInfo* fps_info)
 {
     if (is_enabled_)
     {
-        if (replay_options_.isolate_render_passes)
+        if (replay_options_.isolate_render_passes || replay_options_.isolate_draw_calls)
         {
-            // The first stage gives each render pass a command buffer of its own. The second stage gives each
-            // command buffer a queue submit of its own. Both work on capture ids, so they come before replay.
+            // The render pass stage gives each render pass a command buffer of its own. The command buffer stage
+            // gives each command buffer a queue submit of its own. Both work on capture ids, so they come before
+            // replay.
             isolate_render_pass_stage_    = std::make_unique<decode::VulkanStageIsolateRenderPass>();
             isolate_command_buffer_stage_ = std::make_unique<decode::VulkanStageIsolateCommandBuffer>();
             isolate_render_pass_stage_->AddNext(isolate_command_buffer_stage_.get());
             isolate_command_buffer_stage_->AddNext(replay_consumer_.get());
 
+            decode::VulkanConsumer* first_stage = isolate_render_pass_stage_.get();
+
+            // The draw stage leaves each instance it begins in the app's command buffer, so it needs the render pass
+            // stage after it to give each instance a submit of its own.
+            if (replay_options_.isolate_draw_calls)
+            {
+                isolate_draw_call_stage_ = std::make_unique<decode::VulkanStageIsolateDrawCall>();
+                isolate_draw_call_stage_->AddNext(isolate_render_pass_stage_.get());
+                first_stage = isolate_draw_call_stage_.get();
+            }
+
             replay_consumer_->SetFpsInfo(fps_info);
-            decoder_->AddConsumer(isolate_render_pass_stage_.get());
+            decoder_->AddConsumer(first_stage);
             file_processor_->AddDecoder(decoder_.get());
         }
         else
@@ -872,6 +895,7 @@ void ReplayVulkanFeature::CompletePreProcessingPass()
 void ReplayVulkanFeature::Destroy()
 {
     // Each stage holds a raw pointer to the next one.
+    isolate_draw_call_stage_.reset();
     isolate_render_pass_stage_.reset();
     isolate_command_buffer_stage_.reset();
     replay_consumer_.reset();

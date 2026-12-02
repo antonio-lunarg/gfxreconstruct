@@ -159,6 +159,7 @@ def CreateReplayParser():
     parser.add_argument('--replay-event-plugin-path', metavar='PATH', help='Path to a replay event plugin library. If specified, the plugin will be loaded and used to process replay events. (forwarded to replay tool)')
     parser.add_argument('--replay-event-plugin-params', metavar='PARAMS', help='Parameters to forward to the replay event plugin. The format of the parameters is determined by the plugin and is not interpreted by the replay tool. (forwarded to replay tool)')
     parser.add_argument('--isolate-render-passes', action='store_true', default=False, help='Put each render pass in its own command buffer and its own queue submit. Add --idle-before-submit to run each submit after the previous one finishes. (forwarded to replay tool)')
+    parser.add_argument('--isolate-draw-calls', action='store_true', default=False, help='Put each draw call in its own render pass instance and its own queue submit. This includes --isolate-render-passes. Each instance loads and stores every attachment, so a profile of one submit measures the draw and that attachment traffic. Some draws share a submit, such as the draws inside a query or a render pass with more than one subpass, and replay logs a warning when that happens. Add --idle-before-submit to run each submit after the previous one finishes. (forwarded to replay tool)')
     parser.add_argument('--serialize-compute-and-transfer', action='store_true', default=False, help='Prevent compute dispatches from overlapping adjacent transfer work by injecting a barrier before and after each dispatch. (forwarded to replay tool)')
 
     return parser
@@ -393,6 +394,9 @@ def MakeExtrasString(args):
 
     if args.isolate_render_passes:
         arg_list.append('--isolate-render-passes')
+
+    if args.isolate_draw_calls:
+        arg_list.append('--isolate-draw-calls')
 
     if args.serialize_compute_and_transfer:
         arg_list.append('--serialize-compute-and-transfer')

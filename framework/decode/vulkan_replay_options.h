@@ -169,6 +169,10 @@ struct VulkanReplayOptions : public ReplayOptions
     /// Put each render pass in its own command buffer and its own queue submit.
     bool isolate_render_passes{ false };
 
+    /// Put each draw call in its own render pass instance and its own queue submit. This includes
+    /// isolate_render_passes, because a submit of its own needs a command buffer of its own.
+    bool isolate_draw_calls{ false };
+
     /// Prevent compute dispatches from overlapping adjacent transfer work by injecting
     /// a barrier before and after each dispatch.
     bool serialize_compute_and_transfer{ false };

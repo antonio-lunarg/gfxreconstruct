@@ -809,6 +809,7 @@ usage: gfxrecon.py replay [-h] [-p LOCAL_FILE] [--version] [--log-level LEVEL]
                           [--replay-event-plugin-path PATH]
                           [--replay-event-plugin-params PARAMS]
                           [--isolate-render-passes]
+                          [--isolate-draw-calls]
                           [--serialize-compute-and-transfer]
                           [--annotate-injected-commands]
                           [--remote-connect ADDRESS] [--remote-listen ADDRESS]
@@ -1082,6 +1083,13 @@ options:
   --isolate-render-passes
                         Put each render pass in its own command buffer and its own queue submit. Add
                         --idle-before-submit to run each submit after the previous one finishes.
+  --isolate-draw-calls
+                        Put each draw call in its own render pass instance and its own queue submit. This
+                        includes --isolate-render-passes. Each instance loads and stores every attachment, so
+                        a profile of one submit measures the draw and that attachment traffic. Some draws
+                        share a submit, such as the draws inside a query or a render pass with more than one
+                        subpass, and replay logs a warning when that happens. Add --idle-before-submit to run
+                        each submit after the previous one finishes. (forwarded to replay tool)
   --serialize-compute-and-transfer
                         Prevent compute dispatches from overlapping adjacent transfer work by injecting a barrier before
                         and after each dispatch. (forwarded to replay tool)

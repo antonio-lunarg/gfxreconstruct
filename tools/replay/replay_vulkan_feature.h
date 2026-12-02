@@ -25,6 +25,7 @@
 
 #include "decode/vulkan_replay_options.h"
 #include "decode/vulkan_stage_isolate_command_buffer.h"
+#include "decode/vulkan_stage_isolate_draw_call.h"
 #include "decode/vulkan_stage_isolate_render_pass.h"
 #include "decode/vulkan_tracked_object_info_table.h"
 #include "decode/vulkan_pre_process_consumer.h"
@@ -74,7 +75,9 @@ class ReplayVulkanFeature : public ReplayPreProcessFeature<decode::VulkanReplayC
   private:
     decode::VulkanTrackedObjectInfoTable tracked_object_info_table_;
 
-    // These stages sit between the decoder and the replay consumer when --isolate-render-passes is set.
+    // These stages sit between the decoder and the replay consumer when --isolate-render-passes or
+    // --isolate-draw-calls is set. Only --isolate-draw-calls adds the draw stage.
+    std::unique_ptr<decode::VulkanStageIsolateDrawCall>      isolate_draw_call_stage_;
     std::unique_ptr<decode::VulkanStageIsolateRenderPass>    isolate_render_pass_stage_;
     std::unique_ptr<decode::VulkanStageIsolateCommandBuffer> isolate_command_buffer_stage_;
 };
