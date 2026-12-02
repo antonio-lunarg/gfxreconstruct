@@ -55,6 +55,11 @@ constexpr VkAccessFlags kLoadAccess = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_A
                                       VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT |
                                       VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
+// A render pass without a dependency from outside gets an implicit one, and the split dependency takes its place. The
+// implicit dependency also orders the layout change at the begin before input attachment reads, so this one does too.
+constexpr VkPipelineStageFlags kSplitDependencyDstStages = kLoadStages | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+constexpr VkAccessFlags        kSplitDependencyDstAccess = kLoadAccess | VK_ACCESS_INPUT_ATTACHMENT_READ_BIT;
+
 bool IsDynamicRendering(format::ApiCallId begin_call_id)
 {
     return begin_call_id == format::ApiCallId::ApiCall_vkCmdBeginRendering ||
@@ -219,8 +224,8 @@ void SetCloneOps(VkAttachmentDescription2& attachment, bool load)
     }
 }
 
-// A VkRenderPassMultiviewCreateInfo that lists view offsets must list one for each dependency, so the load clone's
-// extra dependency needs one too. Offset 0 suits it, because the dependency is not view-local.
+// A VkRenderPassMultiviewCreateInfo that lists view offsets must list one for each dependency, so the split dependency
+// needs one too. Offset 0 suits it, because the dependency is not view-local.
 void AddViewOffset(VkRenderPassCreateInfo& create_info)
 {
     // The decoder owns the chain in the decode arena, so the clone may edit it.
@@ -248,27 +253,16 @@ void AddViewOffset(VkRenderPassCreateInfo& create_info)
 // The version 2 create info keeps the view offset in each dependency.
 void AddViewOffset(VkRenderPassCreateInfo2&) {}
 
-// MakeClone edits a decoded create info into the store or the load clone.
-//
 // The load clone begins with a layout change from the app's final layout. That change runs after the first scope of
-// the dependency from outside the render pass, which the app may leave out. So the load clone gets one more
+// the dependency from outside the render pass, which the app may leave out. So the load clone needs one more
 // dependency, which covers the stores of the part before it. A pipeline barrier before the begin would not cover the
 // layout change.
-template <typename MetaCreateInfoT>
-void MakeClone(MetaCreateInfoT& meta_create_info, bool load)
+//
+// Render passes are compatible only when their dependencies are equal. So the app's render pass and the store clone
+// get the same dependency, and the app's framebuffers and pipelines stay compatible with both clones.
+template <typename CreateInfoT>
+void AddSplitDependency(CreateInfoT& create_info)
 {
-    auto& create_info = *meta_create_info.decoded_value;
-    auto* attachments = meta_create_info.pAttachments->GetPointer();
-    for (uint32_t i = 0; i < create_info.attachmentCount; ++i)
-    {
-        SetCloneOps(attachments[i], load);
-    }
-
-    if (!load)
-    {
-        return;
-    }
-
     // The decoded array lives in the decode arena, so the larger one does too.
     using DependencyT         = std::remove_const_t<std::remove_pointer_t<decltype(create_info.pDependencies)>>;
     DependencyT* dependencies = DecodeAllocator::Allocate<DependencyT>(create_info.dependencyCount + 1);
@@ -282,14 +276,28 @@ void MakeClone(MetaCreateInfoT& meta_create_info, bool load)
     dependency.srcSubpass    = VK_SUBPASS_EXTERNAL;
     dependency.dstSubpass    = 0;
     dependency.srcStageMask  = kStoreStages;
-    dependency.dstStageMask  = kLoadStages;
+    dependency.dstStageMask  = kSplitDependencyDstStages;
     dependency.srcAccessMask = kStoreAccess;
-    dependency.dstAccessMask = kLoadAccess;
+    dependency.dstAccessMask = kSplitDependencyDstAccess;
 
     create_info.pDependencies = dependencies;
     ++create_info.dependencyCount;
 
     AddViewOffset(create_info);
+}
+
+// MakeClone edits a decoded create info of the app's render pass into the store or the load clone.
+template <typename MetaCreateInfoT>
+void MakeClone(MetaCreateInfoT& meta_create_info, bool load)
+{
+    auto& create_info = *meta_create_info.decoded_value;
+    auto* attachments = meta_create_info.pAttachments->GetPointer();
+    for (uint32_t i = 0; i < create_info.attachmentCount; ++i)
+    {
+        SetCloneOps(attachments[i], load);
+    }
+
+    AddSplitDependency(create_info);
 }
 
 } // namespace
@@ -368,24 +376,30 @@ void VulkanStageIsolateDrawCall::OnDraw(const ApiCallInfo& call_info, format::Ha
 template <typename ArgsT>
 void VulkanStageIsolateDrawCall::ProcessCreateRenderPass(const ApiCallInfo& call_info, ArgsT& args)
 {
-    Forward(call_info, args);
+    auto& create_info = *args.pCreateInfo.GetMetaStructPointer()->decoded_value;
 
     if (args.result != VK_SUCCESS)
     {
+        Forward(call_info, args);
         return;
     }
 
     // A render pass with more subpasses needs a clone for each subpass that a part can resume in.
-    if (args.pCreateInfo.GetPointer()->subpassCount != 1)
+    if (create_info.subpassCount != 1)
     {
         GFXRECON_LOG_WARNING_ONCE("Isolating draw calls keeps each instance of a render pass with more than one "
                                   "subpass whole, so its draws share one submit");
+        Forward(call_info, args);
         return;
     }
 
+    AddSplitDependency(create_info);
+    Forward(call_info, args);
+
     RenderPassClones clones{ kSyntheticBit | next_synthetic_id_++, kSyntheticBit | next_synthetic_id_++ };
 
-    // The bytes of the app's create stay valid until this call returns, so the clones decode them directly.
+    // The bytes of the app's create stay valid until this call returns, so the clones decode them directly. The bytes
+    // lack the split dependency, so each clone adds it again.
     const CallBytes&               bytes = GetCurrentCallBytes();
     const std::span<const uint8_t> create_bytes(bytes.parameter_buffer, bytes.buffer_size);
 

@@ -580,16 +580,18 @@ const std::string kAppDependency = " dependency 0>external stages " +
                                    std::to_string(VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT) + " access " +
                                    std::to_string(VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT) + " 0";
 
-// The load clone's dependency covers the same stores and loads as the barrier of a dynamic rendering split.
-const std::string kLoadDependency =
+// The split dependency covers the same stores and loads as the barrier of a dynamic rendering split. It also covers
+// input attachment reads, because it replaces the implicit dependency from outside the render pass.
+const std::string kSplitDependency =
     " dependency external>0 stages " +
     std::to_string(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT) + " " +
     std::to_string(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |
-                   VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT) +
+                   VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT) +
     " access " + std::to_string(VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT) +
     " " +
     std::to_string(VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
-                   VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT);
+                   VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT |
+                   VK_ACCESS_INPUT_ATTACHMENT_READ_BIT);
 
 const std::string kFirstPart = " flags 0 color clear/store color clear/dont_care depth clear/store";
 const std::string kLaterPart = " flags 0 color load/store color clear/dont_care depth load/store";
@@ -1048,11 +1050,12 @@ TEST_CASE("Draw stage makes a store clone and a load clone of a render pass with
     Rig rig;
     CreateRenderPass(rig);
 
-    // The app's render pass comes first and stays as it is.
+    // The app's render pass comes first. Render passes are compatible only with equal dependencies, so all three get
+    // the split dependency.
     CHECK(rig.details.lines == Lines{
-                                   "CreateRenderPass 70" + kAppAttachments + kAppDependency,
-                                   "CreateRenderPass R1" + kStoreAttachments + kAppDependency,
-                                   "CreateRenderPass R2" + kLoadAttachments + kAppDependency + kLoadDependency,
+                                   "CreateRenderPass 70" + kAppAttachments + kAppDependency + kSplitDependency,
+                                   "CreateRenderPass R1" + kStoreAttachments + kAppDependency + kSplitDependency,
+                                   "CreateRenderPass R2" + kLoadAttachments + kAppDependency + kSplitDependency,
                                });
 }
 
@@ -1069,9 +1072,9 @@ TEST_CASE("Draw stage clones a version 2 render pass with the layouts of its ste
     // The load clone starts the stencil aspect in its final layout too.
     CHECK(rig.details.lines ==
           Lines{
-              name + " 70" + kAppAttachments + " stencil undefined>stencil" + kAppDependency,
-              name + " R1" + kStoreAttachments + " stencil undefined>stencil" + kAppDependency,
-              name + " R2" + kLoadAttachments + " stencil stencil>stencil" + kAppDependency + kLoadDependency,
+              name + " 70" + kAppAttachments + " stencil undefined>stencil" + kAppDependency + kSplitDependency,
+              name + " R1" + kStoreAttachments + " stencil undefined>stencil" + kAppDependency + kSplitDependency,
+              name + " R2" + kLoadAttachments + " stencil stencil>stencil" + kAppDependency + kSplitDependency,
           });
 }
 
@@ -1091,8 +1094,10 @@ TEST_CASE("Draw stage does not clone a render pass with two subpasses or one tha
                  EncodeCreateRenderPass(kRenderPass, { .result = VK_ERROR_OUT_OF_HOST_MEMORY }));
     }
 
+    // No instance begins a clone, so the app's render pass keeps its own dependencies.
     REQUIRE(rig.details.lines.size() == 1);
     CHECK(rig.details.lines[0].rfind("CreateRenderPass 70 ", 0) == 0);
+    CHECK(rig.details.lines[0].find(" dependency external>0") == std::string::npos);
 }
 
 TEST_CASE("Draw stage destroys the clones with the render pass", "[stage][isolate_draw]")
@@ -1356,7 +1361,7 @@ TEST_CASE("Draw stage gives each vkCmdExecuteCommands of an instance a part of i
                            });
 }
 
-TEST_CASE("Draw stage gives the load clone a view offset for its dependency", "[stage][isolate_draw]")
+TEST_CASE("Draw stage gives each render pass a view offset for the split dependency", "[stage][isolate_draw]")
 {
     Rig rig;
     rig.Send(format::ApiCall_vkCreateRenderPass, EncodeCreateRenderPass(kRenderPass, { .multiview = true }));
@@ -1364,8 +1369,8 @@ TEST_CASE("Draw stage gives the load clone a view offset for its dependency", "[
     // The multiview info must list as many view offsets as the create info lists dependencies.
     CHECK(rig.details.lines ==
           Lines{
-              "CreateRenderPass 70" + kAppAttachments + " view offsets 0" + kAppDependency,
-              "CreateRenderPass R1" + kStoreAttachments + " view offsets 0" + kAppDependency,
-              "CreateRenderPass R2" + kLoadAttachments + " view offsets 0 0" + kAppDependency + kLoadDependency,
+              "CreateRenderPass 70" + kAppAttachments + " view offsets 0 0" + kAppDependency + kSplitDependency,
+              "CreateRenderPass R1" + kStoreAttachments + " view offsets 0 0" + kAppDependency + kSplitDependency,
+              "CreateRenderPass R2" + kLoadAttachments + " view offsets 0 0" + kAppDependency + kSplitDependency,
           });
 }
