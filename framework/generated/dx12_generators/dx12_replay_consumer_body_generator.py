@@ -193,6 +193,8 @@ class Dx12ReplayConsumerBodyGenerator(
                     )
 
             body = self.make_consumer_func_body(return_type, method, values)
+            if re.search(r'\barena\b', body):
+                body = '    util::MonotonicAllocator& arena = DecodeAllocator::GetBlockArena();\n' + body
             code_list = body.split('\n')
             for code in code_list:
                 if len(code) > 0:
@@ -306,12 +308,12 @@ class Dx12ReplayConsumerBodyGenerator(
                         # file after the size parameter is initialized, storing the expression string now
                         # and appending it to the code string immediately before generating the API call,
                         # after all other parameters have been processed.
-                        set_length_expr = '    if(!{}->IsNull() && !{}->IsNull())\n    {{\n        {}->SetHandleLength({});\n'.format(
+                        set_length_expr = '    if(!{}->IsNull() && !{}->IsNull())\n    {{\n        {}->SetHandleLength({}, arena);\n'.format(
                             value.name, array_length, value.name, handles
                         )
 
                         if is_override:
-                            set_length_expr += '        for (size_t i = 0; i < {1}; ++i) {{ {0}->SetConsumerData(i, &object_info_{0}[i]); }}\n'.format(
+                            set_length_expr += '        for (size_t i = 0; i < {1}; ++i) {{ {0}->SetConsumerData(i, &object_info_{0}[i], arena); }}\n'.format(
                                 value.name, handles
                             )
                             set_length_expr += '    }\n'
@@ -344,18 +346,18 @@ class Dx12ReplayConsumerBodyGenerator(
                                 code += '    DxObjectInfo object_info_{}{{}};\n'.format(
                                     value.name
                                 )
-                            code += '    if(!{0}->IsNull())\n    {{\n        {0}->SetHandleLength({1});\n'\
+                            code += '    if(!{0}->IsNull())\n    {{\n        {0}->SetHandleLength({1}, arena);\n'\
                                     .format(value.name, handles)
                             if value.array_length:
-                                code += '        for (size_t i = 0; i < {1}; ++i) {{ {0}->SetConsumerData(i, &object_info_{0}[i]); }}\n'.format(
+                                code += '        for (size_t i = 0; i < {1}; ++i) {{ {0}->SetConsumerData(i, &object_info_{0}[i], arena); }}\n'.format(
                                     value.name, handles
                                 )
                             else:
-                                code += '        {0}->SetConsumerData(0, &object_info_{0});\n'\
+                                code += '        {0}->SetConsumerData(0, &object_info_{0}, arena);\n'\
                                         .format(value.name)
                             code += '    }\n'
                         else:
-                            code += '    if(!{0}->IsNull()) {0}->SetHandleLength({1});\n'\
+                            code += '    if(!{0}->IsNull()) {0}->SetHandleLength({1}, arena);\n'\
                                         .format(value.name, handles)
                             code += '    auto out_p_{0}    = {0}->GetPointer();\n'\
                                     '    auto out_hp_{0}   = {0}->GetHandlePointer();\n'\
@@ -428,7 +430,7 @@ class Dx12ReplayConsumerBodyGenerator(
                             length = value.array_length
 
                     if value.pointer_count > 1:
-                        code += '    if(!{}->IsNull())\n    {{\n        {}->AllocateOutputData({});\n    }}\n'.format(
+                        code += '    if(!{}->IsNull())\n    {{\n        {}->AllocateOutputData({}, arena);\n    }}\n'.format(
                             value.name, value.name, length
                         )
 
@@ -499,14 +501,14 @@ class Dx12ReplayConsumerBodyGenerator(
                         # and appending it to the code string immediately before generating the API call,
                         # after all other parameters have been processed.
                         pre_call_expr_list.append(
-                            '    if(!{}->IsNull() && !{}->IsNull())\n    {{\n        {}->AllocateOutputData({}->GetOutputPointer());\n    }}\n'
+                            '    if(!{}->IsNull() && !{}->IsNull())\n    {{\n        {}->AllocateOutputData({}->GetOutputPointer(), arena);\n    }}\n'
                             .format(
                                 value.name, length, value.name,
                                 value.array_length.replace(' ', '')
                             )
                         )
                     elif value.name in variable_array_lengths:
-                        code += '    if(!{}->IsNull())\n    {{\n        {}->AllocateOutputData(1, {});\n    }}\n'.format(
+                        code += '    if(!{}->IsNull())\n    {{\n        {}->AllocateOutputData(1, {}, arena);\n    }}\n'.format(
                             value.name, value.name,
                             self.make_variable_length_array_get_count_call(
                                 return_type, name,
@@ -535,7 +537,7 @@ class Dx12ReplayConsumerBodyGenerator(
                                     length = '!{}ByteLength->IsNull() ? *{}ByteLength->GetPointer() : 1'.format(
                                         value.name, value.name)
                                     break
-                        code += '    if(!{}->IsNull())\n    {{\n        {}->AllocateOutputData({});\n    }}\n'.format(
+                        code += '    if(!{}->IsNull())\n    {{\n        {}->AllocateOutputData({}, arena);\n    }}\n'.format(
                             value.name, value.name, length
                         )
                 else:
