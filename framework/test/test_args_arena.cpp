@@ -30,6 +30,7 @@
 #include "format/api_call_id.h"
 #include "generated/generated_vulkan_consumer.h"
 #include "generated/generated_vulkan_decoder.h"
+#include "generated/generated_vulkan_decoder_args.h"
 #include "generated/generated_vulkan_struct_encoders.h"
 
 #include "vulkan/vulkan.h"
@@ -223,4 +224,25 @@ TEST_CASE("A deferred ray-tracing creation keeps its create infos until its own 
     const VkRayTracingPipelineCreateInfoKHR* create_info = reader.create_infos[8];
     REQUIRE(create_info->sType == VK_STRUCTURE_TYPE_RAY_TRACING_PIPELINE_CREATE_INFO_KHR);
     REQUIRE(create_info->maxPipelineRayRecursionDepth == 2);
+}
+
+TEST_CASE("DecodeArgs fills the args without a decoder", "[args_arena]")
+{
+    using namespace gfxrecon;
+
+    encode::ParameterBuffer buffer;
+    EncodeBeginRendering(&buffer);
+
+    decode::args::CmdBeginRendering args;
+    const size_t bytes_read = decode::args::DecodeArgs({ buffer.GetData(), buffer.GetDataSize() }, args);
+
+    // The decoder skips to the next call by this count, so it must cover every byte of the call.
+    REQUIRE(bytes_read == buffer.GetDataSize());
+
+    const VkRenderingInfo* rendering_info = args.pRenderingInfo.GetPointer();
+    REQUIRE(args.commandBuffer == 42);
+    REQUIRE(rendering_info->renderArea.extent.width == 64);
+    REQUIRE(rendering_info->renderArea.extent.height == 32);
+    REQUIRE(rendering_info->colorAttachmentCount == 1);
+    REQUIRE(rendering_info->pColorAttachments[0].loadOp == VK_ATTACHMENT_LOAD_OP_CLEAR);
 }

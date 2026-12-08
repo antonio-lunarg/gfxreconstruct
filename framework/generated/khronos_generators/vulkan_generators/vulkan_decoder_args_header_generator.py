@@ -68,7 +68,7 @@ class VulkanDecoderArgsHeaderGeneratorOptions(VulkanBaseGeneratorOptions):
             'util/defines.h',
             'util/monotonic_allocator.h',
         ))
-        self.begin_end_file_data.system_headers.append('tuple')
+        self.begin_end_file_data.system_headers.extend(('span', 'tuple'))
         self.begin_end_file_data.namespaces.extend(('gfxrecon', 'decode', 'args'))
 
         self.begin_end_file_data.pre_namespace_code.extend((
@@ -137,6 +137,10 @@ class VulkanDecoderArgsHeaderGenerator(
             body += "); }\n"
 
             body += "};\n"
+
+            # A stage decodes kept bytes with this function, without a decoder.
+            body += "\n"
+            body += f"size_t DecodeArgs(std::span<const uint8_t> bytes, {args_struct_name}& args);\n"
 
             write(body, file=self.outFile)
 

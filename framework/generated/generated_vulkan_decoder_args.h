@@ -52,6 +52,7 @@
 #include "vk_video/vulkan_video_codec_h265std_encode.h"
 #include "vk_video/vulkan_video_codecs_common.h"
 
+#include <span>
 #include <tuple>
 
 #ifdef WIN32
@@ -78,6 +79,8 @@ struct CreateInstance
     auto GetTuple() const { return std::tie(result, pCreateInfo, pAllocator, pInstance); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateInstance& args);
+
 
 struct DestroyInstance
 {
@@ -87,6 +90,8 @@ struct DestroyInstance
 
     auto GetTuple() const { return std::tie(instance, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyInstance& args);
 
 
 struct EnumeratePhysicalDevices
@@ -100,6 +105,8 @@ struct EnumeratePhysicalDevices
     auto GetTuple() const { return std::tie(result, instance, pPhysicalDeviceCount, pPhysicalDevices); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, EnumeratePhysicalDevices& args);
+
 
 struct GetPhysicalDeviceFeatures
 {
@@ -109,6 +116,8 @@ struct GetPhysicalDeviceFeatures
 
     auto GetTuple() const { return std::tie(physicalDevice, pFeatures); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceFeatures& args);
 
 
 struct GetPhysicalDeviceFormatProperties
@@ -120,6 +129,8 @@ struct GetPhysicalDeviceFormatProperties
 
     auto GetTuple() const { return std::tie(physicalDevice, format, pFormatProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceFormatProperties& args);
 
 
 struct GetPhysicalDeviceImageFormatProperties
@@ -137,6 +148,8 @@ struct GetPhysicalDeviceImageFormatProperties
     auto GetTuple() const { return std::tie(result, physicalDevice, format, type, tiling, usage, flags, pImageFormatProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceImageFormatProperties& args);
+
 
 struct GetPhysicalDeviceProperties
 {
@@ -146,6 +159,8 @@ struct GetPhysicalDeviceProperties
 
     auto GetTuple() const { return std::tie(physicalDevice, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceProperties& args);
 
 
 struct GetPhysicalDeviceQueueFamilyProperties
@@ -158,6 +173,8 @@ struct GetPhysicalDeviceQueueFamilyProperties
     auto GetTuple() const { return std::tie(physicalDevice, pQueueFamilyPropertyCount, pQueueFamilyProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceQueueFamilyProperties& args);
+
 
 struct GetPhysicalDeviceMemoryProperties
 {
@@ -167,6 +184,8 @@ struct GetPhysicalDeviceMemoryProperties
 
     auto GetTuple() const { return std::tie(physicalDevice, pMemoryProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceMemoryProperties& args);
 
 
 struct CreateDevice
@@ -181,6 +200,8 @@ struct CreateDevice
     auto GetTuple() const { return std::tie(result, physicalDevice, pCreateInfo, pAllocator, pDevice); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDevice& args);
+
 
 struct DestroyDevice
 {
@@ -190,6 +211,8 @@ struct DestroyDevice
 
     auto GetTuple() const { return std::tie(device, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDevice& args);
 
 
 struct GetDeviceQueue
@@ -202,6 +225,8 @@ struct GetDeviceQueue
 
     auto GetTuple() const { return std::tie(device, queueFamilyIndex, queueIndex, pQueue); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceQueue& args);
 
 
 struct QueueSubmit
@@ -216,6 +241,8 @@ struct QueueSubmit
     auto GetTuple() const { return std::tie(result, queue, submitCount, pSubmits, fence); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueSubmit& args);
+
 
 struct QueueWaitIdle
 {
@@ -225,6 +252,8 @@ struct QueueWaitIdle
     auto GetTuple() const { return std::tie(result, queue); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueWaitIdle& args);
+
 
 struct DeviceWaitIdle
 {
@@ -233,6 +262,8 @@ struct DeviceWaitIdle
 
     auto GetTuple() const { return std::tie(result, device); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DeviceWaitIdle& args);
 
 
 struct AllocateMemory
@@ -247,6 +278,8 @@ struct AllocateMemory
     auto GetTuple() const { return std::tie(result, device, pAllocateInfo, pAllocator, pMemory); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, AllocateMemory& args);
+
 
 struct FreeMemory
 {
@@ -257,6 +290,8 @@ struct FreeMemory
 
     auto GetTuple() const { return std::tie(device, memory, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, FreeMemory& args);
 
 
 struct MapMemory
@@ -273,6 +308,8 @@ struct MapMemory
     auto GetTuple() const { return std::tie(result, device, memory, offset, size, flags, ppData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, MapMemory& args);
+
 
 struct UnmapMemory
 {
@@ -281,6 +318,8 @@ struct UnmapMemory
 
     auto GetTuple() const { return std::tie(device, memory); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, UnmapMemory& args);
 
 
 struct FlushMappedMemoryRanges
@@ -294,6 +333,8 @@ struct FlushMappedMemoryRanges
     auto GetTuple() const { return std::tie(result, device, memoryRangeCount, pMemoryRanges); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, FlushMappedMemoryRanges& args);
+
 
 struct InvalidateMappedMemoryRanges
 {
@@ -306,6 +347,8 @@ struct InvalidateMappedMemoryRanges
     auto GetTuple() const { return std::tie(result, device, memoryRangeCount, pMemoryRanges); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, InvalidateMappedMemoryRanges& args);
+
 
 struct GetDeviceMemoryCommitment
 {
@@ -316,6 +359,8 @@ struct GetDeviceMemoryCommitment
 
     auto GetTuple() const { return std::tie(device, memory, pCommittedMemoryInBytes); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceMemoryCommitment& args);
 
 
 struct BindBufferMemory
@@ -329,6 +374,8 @@ struct BindBufferMemory
     auto GetTuple() const { return std::tie(result, device, buffer, memory, memoryOffset); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindBufferMemory& args);
+
 
 struct BindImageMemory
 {
@@ -341,6 +388,8 @@ struct BindImageMemory
     auto GetTuple() const { return std::tie(result, device, image, memory, memoryOffset); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindImageMemory& args);
+
 
 struct GetBufferMemoryRequirements
 {
@@ -351,6 +400,8 @@ struct GetBufferMemoryRequirements
 
     auto GetTuple() const { return std::tie(device, buffer, pMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetBufferMemoryRequirements& args);
 
 
 struct GetImageMemoryRequirements
@@ -363,6 +414,8 @@ struct GetImageMemoryRequirements
     auto GetTuple() const { return std::tie(device, image, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageMemoryRequirements& args);
+
 
 struct GetImageSparseMemoryRequirements
 {
@@ -374,6 +427,8 @@ struct GetImageSparseMemoryRequirements
 
     auto GetTuple() const { return std::tie(device, image, pSparseMemoryRequirementCount, pSparseMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageSparseMemoryRequirements& args);
 
 
 struct GetPhysicalDeviceSparseImageFormatProperties
@@ -391,6 +446,8 @@ struct GetPhysicalDeviceSparseImageFormatProperties
     auto GetTuple() const { return std::tie(physicalDevice, format, type, samples, usage, tiling, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSparseImageFormatProperties& args);
+
 
 struct QueueBindSparse
 {
@@ -403,6 +460,8 @@ struct QueueBindSparse
 
     auto GetTuple() const { return std::tie(result, queue, bindInfoCount, pBindInfo, fence); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueBindSparse& args);
 
 
 struct CreateFence
@@ -417,6 +476,8 @@ struct CreateFence
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pFence); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateFence& args);
+
 
 struct DestroyFence
 {
@@ -427,6 +488,8 @@ struct DestroyFence
 
     auto GetTuple() const { return std::tie(device, fence, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyFence& args);
 
 
 struct ResetFences
@@ -440,6 +503,8 @@ struct ResetFences
     auto GetTuple() const { return std::tie(result, device, fenceCount, pFences); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, ResetFences& args);
+
 
 struct GetFenceStatus
 {
@@ -449,6 +514,8 @@ struct GetFenceStatus
 
     auto GetTuple() const { return std::tie(result, device, fence); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetFenceStatus& args);
 
 
 struct WaitForFences
@@ -464,6 +531,8 @@ struct WaitForFences
     auto GetTuple() const { return std::tie(result, device, fenceCount, pFences, waitAll, timeout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, WaitForFences& args);
+
 
 struct CreateSemaphore
 {
@@ -477,6 +546,8 @@ struct CreateSemaphore
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pSemaphore); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateSemaphore& args);
+
 
 struct DestroySemaphore
 {
@@ -487,6 +558,8 @@ struct DestroySemaphore
 
     auto GetTuple() const { return std::tie(device, semaphore, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroySemaphore& args);
 
 
 struct CreateQueryPool
@@ -501,6 +574,8 @@ struct CreateQueryPool
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pQueryPool); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateQueryPool& args);
+
 
 struct DestroyQueryPool
 {
@@ -511,6 +586,8 @@ struct DestroyQueryPool
 
     auto GetTuple() const { return std::tie(device, queryPool, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyQueryPool& args);
 
 
 struct GetQueryPoolResults
@@ -529,6 +606,8 @@ struct GetQueryPoolResults
     auto GetTuple() const { return std::tie(result, device, queryPool, firstQuery, queryCount, dataSize, pData, stride, flags); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetQueryPoolResults& args);
+
 
 struct CreateBuffer
 {
@@ -542,6 +621,8 @@ struct CreateBuffer
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pBuffer); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateBuffer& args);
+
 
 struct DestroyBuffer
 {
@@ -552,6 +633,8 @@ struct DestroyBuffer
 
     auto GetTuple() const { return std::tie(device, buffer, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyBuffer& args);
 
 
 struct CreateImage
@@ -566,6 +649,8 @@ struct CreateImage
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pImage); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateImage& args);
+
 
 struct DestroyImage
 {
@@ -576,6 +661,8 @@ struct DestroyImage
 
     auto GetTuple() const { return std::tie(device, image, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyImage& args);
 
 
 struct GetImageSubresourceLayout
@@ -588,6 +675,8 @@ struct GetImageSubresourceLayout
 
     auto GetTuple() const { return std::tie(device, image, pSubresource, pLayout); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageSubresourceLayout& args);
 
 
 struct CreateImageView
@@ -602,6 +691,8 @@ struct CreateImageView
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pView); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateImageView& args);
+
 
 struct DestroyImageView
 {
@@ -612,6 +703,8 @@ struct DestroyImageView
 
     auto GetTuple() const { return std::tie(device, imageView, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyImageView& args);
 
 
 struct CreateCommandPool
@@ -626,6 +719,8 @@ struct CreateCommandPool
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pCommandPool); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateCommandPool& args);
+
 
 struct DestroyCommandPool
 {
@@ -637,6 +732,8 @@ struct DestroyCommandPool
     auto GetTuple() const { return std::tie(device, commandPool, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyCommandPool& args);
+
 
 struct ResetCommandPool
 {
@@ -647,6 +744,8 @@ struct ResetCommandPool
 
     auto GetTuple() const { return std::tie(result, device, commandPool, flags); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ResetCommandPool& args);
 
 
 struct AllocateCommandBuffers
@@ -660,6 +759,8 @@ struct AllocateCommandBuffers
     auto GetTuple() const { return std::tie(result, device, pAllocateInfo, pCommandBuffers); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, AllocateCommandBuffers& args);
+
 
 struct FreeCommandBuffers
 {
@@ -672,6 +773,8 @@ struct FreeCommandBuffers
     auto GetTuple() const { return std::tie(device, commandPool, commandBufferCount, pCommandBuffers); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, FreeCommandBuffers& args);
+
 
 struct BeginCommandBuffer
 {
@@ -683,6 +786,8 @@ struct BeginCommandBuffer
     auto GetTuple() const { return std::tie(result, commandBuffer, pBeginInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BeginCommandBuffer& args);
+
 
 struct EndCommandBuffer
 {
@@ -691,6 +796,8 @@ struct EndCommandBuffer
 
     auto GetTuple() const { return std::tie(result, commandBuffer); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, EndCommandBuffer& args);
 
 
 struct ResetCommandBuffer
@@ -701,6 +808,8 @@ struct ResetCommandBuffer
 
     auto GetTuple() const { return std::tie(result, commandBuffer, flags); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ResetCommandBuffer& args);
 
 
 struct CmdCopyBuffer
@@ -714,6 +823,8 @@ struct CmdCopyBuffer
 
     auto GetTuple() const { return std::tie(commandBuffer, srcBuffer, dstBuffer, regionCount, pRegions); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyBuffer& args);
 
 
 struct CmdCopyImage
@@ -730,6 +841,8 @@ struct CmdCopyImage
     auto GetTuple() const { return std::tie(commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyImage& args);
+
 
 struct CmdCopyBufferToImage
 {
@@ -743,6 +856,8 @@ struct CmdCopyBufferToImage
 
     auto GetTuple() const { return std::tie(commandBuffer, srcBuffer, dstImage, dstImageLayout, regionCount, pRegions); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyBufferToImage& args);
 
 
 struct CmdCopyImageToBuffer
@@ -758,6 +873,8 @@ struct CmdCopyImageToBuffer
     auto GetTuple() const { return std::tie(commandBuffer, srcImage, srcImageLayout, dstBuffer, regionCount, pRegions); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyImageToBuffer& args);
+
 
 struct CmdUpdateBuffer
 {
@@ -771,6 +888,8 @@ struct CmdUpdateBuffer
     auto GetTuple() const { return std::tie(commandBuffer, dstBuffer, dstOffset, dataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdUpdateBuffer& args);
+
 
 struct CmdFillBuffer
 {
@@ -782,6 +901,8 @@ struct CmdFillBuffer
 
     auto GetTuple() const { return std::tie(commandBuffer, dstBuffer, dstOffset, size, data); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdFillBuffer& args);
 
 
 struct CmdPipelineBarrier
@@ -801,6 +922,8 @@ struct CmdPipelineBarrier
     auto GetTuple() const { return std::tie(commandBuffer, srcStageMask, dstStageMask, dependencyFlags, memoryBarrierCount, pMemoryBarriers, bufferMemoryBarrierCount, pBufferMemoryBarriers, imageMemoryBarrierCount, pImageMemoryBarriers); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPipelineBarrier& args);
+
 
 struct CmdBeginQuery
 {
@@ -812,6 +935,8 @@ struct CmdBeginQuery
     auto GetTuple() const { return std::tie(commandBuffer, queryPool, query, flags); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginQuery& args);
+
 
 struct CmdEndQuery
 {
@@ -821,6 +946,8 @@ struct CmdEndQuery
 
     auto GetTuple() const { return std::tie(commandBuffer, queryPool, query); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndQuery& args);
 
 
 struct CmdResetQueryPool
@@ -833,6 +960,8 @@ struct CmdResetQueryPool
     auto GetTuple() const { return std::tie(commandBuffer, queryPool, firstQuery, queryCount); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdResetQueryPool& args);
+
 
 struct CmdWriteTimestamp
 {
@@ -843,6 +972,8 @@ struct CmdWriteTimestamp
 
     auto GetTuple() const { return std::tie(commandBuffer, pipelineStage, queryPool, query); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteTimestamp& args);
 
 
 struct CmdCopyQueryPoolResults
@@ -859,6 +990,8 @@ struct CmdCopyQueryPoolResults
     auto GetTuple() const { return std::tie(commandBuffer, queryPool, firstQuery, queryCount, dstBuffer, dstOffset, stride, flags); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyQueryPoolResults& args);
+
 
 struct CmdExecuteCommands
 {
@@ -869,6 +1002,8 @@ struct CmdExecuteCommands
 
     auto GetTuple() const { return std::tie(commandBuffer, commandBufferCount, pCommandBuffers); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdExecuteCommands& args);
 
 
 struct CreateEvent
@@ -883,6 +1018,8 @@ struct CreateEvent
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pEvent); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateEvent& args);
+
 
 struct DestroyEvent
 {
@@ -894,6 +1031,8 @@ struct DestroyEvent
     auto GetTuple() const { return std::tie(device, event, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyEvent& args);
+
 
 struct GetEventStatus
 {
@@ -903,6 +1042,8 @@ struct GetEventStatus
 
     auto GetTuple() const { return std::tie(result, device, event); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetEventStatus& args);
 
 
 struct SetEvent
@@ -914,6 +1055,8 @@ struct SetEvent
     auto GetTuple() const { return std::tie(result, device, event); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetEvent& args);
+
 
 struct ResetEvent
 {
@@ -923,6 +1066,8 @@ struct ResetEvent
 
     auto GetTuple() const { return std::tie(result, device, event); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ResetEvent& args);
 
 
 struct CreateBufferView
@@ -937,6 +1082,8 @@ struct CreateBufferView
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pView); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateBufferView& args);
+
 
 struct DestroyBufferView
 {
@@ -947,6 +1094,8 @@ struct DestroyBufferView
 
     auto GetTuple() const { return std::tie(device, bufferView, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyBufferView& args);
 
 
 struct CreateShaderModule
@@ -961,6 +1110,8 @@ struct CreateShaderModule
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pShaderModule); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateShaderModule& args);
+
 
 struct DestroyShaderModule
 {
@@ -971,6 +1122,8 @@ struct DestroyShaderModule
 
     auto GetTuple() const { return std::tie(device, shaderModule, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyShaderModule& args);
 
 
 struct CreatePipelineCache
@@ -985,6 +1138,8 @@ struct CreatePipelineCache
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pPipelineCache); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreatePipelineCache& args);
+
 
 struct DestroyPipelineCache
 {
@@ -995,6 +1150,8 @@ struct DestroyPipelineCache
 
     auto GetTuple() const { return std::tie(device, pipelineCache, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyPipelineCache& args);
 
 
 struct GetPipelineCacheData
@@ -1009,6 +1166,8 @@ struct GetPipelineCacheData
     auto GetTuple() const { return std::tie(result, device, pipelineCache, pDataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPipelineCacheData& args);
+
 
 struct MergePipelineCaches
 {
@@ -1021,6 +1180,8 @@ struct MergePipelineCaches
 
     auto GetTuple() const { return std::tie(result, device, dstCache, srcCacheCount, pSrcCaches); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, MergePipelineCaches& args);
 
 
 struct CreateComputePipelines
@@ -1037,6 +1198,8 @@ struct CreateComputePipelines
     auto GetTuple() const { return std::tie(result, device, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateComputePipelines& args);
+
 
 struct DestroyPipeline
 {
@@ -1047,6 +1210,8 @@ struct DestroyPipeline
 
     auto GetTuple() const { return std::tie(device, pipeline, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyPipeline& args);
 
 
 struct CreatePipelineLayout
@@ -1061,6 +1226,8 @@ struct CreatePipelineLayout
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pPipelineLayout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreatePipelineLayout& args);
+
 
 struct DestroyPipelineLayout
 {
@@ -1071,6 +1238,8 @@ struct DestroyPipelineLayout
 
     auto GetTuple() const { return std::tie(device, pipelineLayout, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyPipelineLayout& args);
 
 
 struct CreateSampler
@@ -1085,6 +1254,8 @@ struct CreateSampler
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pSampler); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateSampler& args);
+
 
 struct DestroySampler
 {
@@ -1095,6 +1266,8 @@ struct DestroySampler
 
     auto GetTuple() const { return std::tie(device, sampler, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroySampler& args);
 
 
 struct CreateDescriptorSetLayout
@@ -1109,6 +1282,8 @@ struct CreateDescriptorSetLayout
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pSetLayout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDescriptorSetLayout& args);
+
 
 struct DestroyDescriptorSetLayout
 {
@@ -1119,6 +1294,8 @@ struct DestroyDescriptorSetLayout
 
     auto GetTuple() const { return std::tie(device, descriptorSetLayout, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDescriptorSetLayout& args);
 
 
 struct CreateDescriptorPool
@@ -1133,6 +1310,8 @@ struct CreateDescriptorPool
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pDescriptorPool); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDescriptorPool& args);
+
 
 struct DestroyDescriptorPool
 {
@@ -1143,6 +1322,8 @@ struct DestroyDescriptorPool
 
     auto GetTuple() const { return std::tie(device, descriptorPool, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDescriptorPool& args);
 
 
 struct ResetDescriptorPool
@@ -1155,6 +1336,8 @@ struct ResetDescriptorPool
     auto GetTuple() const { return std::tie(result, device, descriptorPool, flags); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, ResetDescriptorPool& args);
+
 
 struct AllocateDescriptorSets
 {
@@ -1166,6 +1349,8 @@ struct AllocateDescriptorSets
 
     auto GetTuple() const { return std::tie(result, device, pAllocateInfo, pDescriptorSets); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, AllocateDescriptorSets& args);
 
 
 struct FreeDescriptorSets
@@ -1180,6 +1365,8 @@ struct FreeDescriptorSets
     auto GetTuple() const { return std::tie(result, device, descriptorPool, descriptorSetCount, pDescriptorSets); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, FreeDescriptorSets& args);
+
 
 struct UpdateDescriptorSets
 {
@@ -1193,6 +1380,8 @@ struct UpdateDescriptorSets
     auto GetTuple() const { return std::tie(device, descriptorWriteCount, pDescriptorWrites, descriptorCopyCount, pDescriptorCopies); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, UpdateDescriptorSets& args);
+
 
 struct CmdBindPipeline
 {
@@ -1202,6 +1391,8 @@ struct CmdBindPipeline
 
     auto GetTuple() const { return std::tie(commandBuffer, pipelineBindPoint, pipeline); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindPipeline& args);
 
 
 struct CmdBindDescriptorSets
@@ -1219,6 +1410,8 @@ struct CmdBindDescriptorSets
     auto GetTuple() const { return std::tie(commandBuffer, pipelineBindPoint, layout, firstSet, descriptorSetCount, pDescriptorSets, dynamicOffsetCount, pDynamicOffsets); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindDescriptorSets& args);
+
 
 struct CmdClearColorImage
 {
@@ -1233,6 +1426,8 @@ struct CmdClearColorImage
     auto GetTuple() const { return std::tie(commandBuffer, image, imageLayout, pColor, rangeCount, pRanges); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdClearColorImage& args);
+
 
 struct CmdDispatch
 {
@@ -1244,6 +1439,8 @@ struct CmdDispatch
     auto GetTuple() const { return std::tie(commandBuffer, groupCountX, groupCountY, groupCountZ); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDispatch& args);
+
 
 struct CmdDispatchIndirect
 {
@@ -1253,6 +1450,8 @@ struct CmdDispatchIndirect
 
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDispatchIndirect& args);
 
 
 struct CmdSetEvent
@@ -1264,6 +1463,8 @@ struct CmdSetEvent
     auto GetTuple() const { return std::tie(commandBuffer, event, stageMask); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetEvent& args);
+
 
 struct CmdResetEvent
 {
@@ -1273,6 +1474,8 @@ struct CmdResetEvent
 
     auto GetTuple() const { return std::tie(commandBuffer, event, stageMask); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdResetEvent& args);
 
 
 struct CmdWaitEvents
@@ -1293,6 +1496,8 @@ struct CmdWaitEvents
     auto GetTuple() const { return std::tie(commandBuffer, eventCount, pEvents, srcStageMask, dstStageMask, memoryBarrierCount, pMemoryBarriers, bufferMemoryBarrierCount, pBufferMemoryBarriers, imageMemoryBarrierCount, pImageMemoryBarriers); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWaitEvents& args);
+
 
 struct CmdPushConstants
 {
@@ -1306,6 +1511,8 @@ struct CmdPushConstants
 
     auto GetTuple() const { return std::tie(commandBuffer, layout, stageFlags, offset, size, pValues); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushConstants& args);
 
 
 struct CreateGraphicsPipelines
@@ -1322,6 +1529,8 @@ struct CreateGraphicsPipelines
     auto GetTuple() const { return std::tie(result, device, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateGraphicsPipelines& args);
+
 
 struct CreateFramebuffer
 {
@@ -1335,6 +1544,8 @@ struct CreateFramebuffer
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pFramebuffer); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateFramebuffer& args);
+
 
 struct DestroyFramebuffer
 {
@@ -1345,6 +1556,8 @@ struct DestroyFramebuffer
 
     auto GetTuple() const { return std::tie(device, framebuffer, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyFramebuffer& args);
 
 
 struct CreateRenderPass
@@ -1359,6 +1572,8 @@ struct CreateRenderPass
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pRenderPass); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateRenderPass& args);
+
 
 struct DestroyRenderPass
 {
@@ -1370,6 +1585,8 @@ struct DestroyRenderPass
     auto GetTuple() const { return std::tie(device, renderPass, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyRenderPass& args);
+
 
 struct GetRenderAreaGranularity
 {
@@ -1380,6 +1597,8 @@ struct GetRenderAreaGranularity
 
     auto GetTuple() const { return std::tie(device, renderPass, pGranularity); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRenderAreaGranularity& args);
 
 
 struct CmdSetViewport
@@ -1393,6 +1612,8 @@ struct CmdSetViewport
     auto GetTuple() const { return std::tie(commandBuffer, firstViewport, viewportCount, pViewports); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetViewport& args);
+
 
 struct CmdSetScissor
 {
@@ -1405,6 +1626,8 @@ struct CmdSetScissor
     auto GetTuple() const { return std::tie(commandBuffer, firstScissor, scissorCount, pScissors); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetScissor& args);
+
 
 struct CmdSetLineWidth
 {
@@ -1413,6 +1636,8 @@ struct CmdSetLineWidth
 
     auto GetTuple() const { return std::tie(commandBuffer, lineWidth); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetLineWidth& args);
 
 
 struct CmdSetDepthBias
@@ -1425,6 +1650,8 @@ struct CmdSetDepthBias
     auto GetTuple() const { return std::tie(commandBuffer, depthBiasConstantFactor, depthBiasClamp, depthBiasSlopeFactor); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthBias& args);
+
 
 struct CmdSetBlendConstants
 {
@@ -1434,6 +1661,8 @@ struct CmdSetBlendConstants
 
     auto GetTuple() const { return std::tie(commandBuffer, blendConstants); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetBlendConstants& args);
 
 
 struct CmdSetDepthBounds
@@ -1445,6 +1674,8 @@ struct CmdSetDepthBounds
     auto GetTuple() const { return std::tie(commandBuffer, minDepthBounds, maxDepthBounds); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthBounds& args);
+
 
 struct CmdSetStencilCompareMask
 {
@@ -1454,6 +1685,8 @@ struct CmdSetStencilCompareMask
 
     auto GetTuple() const { return std::tie(commandBuffer, faceMask, compareMask); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetStencilCompareMask& args);
 
 
 struct CmdSetStencilWriteMask
@@ -1465,6 +1698,8 @@ struct CmdSetStencilWriteMask
     auto GetTuple() const { return std::tie(commandBuffer, faceMask, writeMask); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetStencilWriteMask& args);
+
 
 struct CmdSetStencilReference
 {
@@ -1474,6 +1709,8 @@ struct CmdSetStencilReference
 
     auto GetTuple() const { return std::tie(commandBuffer, faceMask, reference); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetStencilReference& args);
 
 
 struct CmdBindIndexBuffer
@@ -1485,6 +1722,8 @@ struct CmdBindIndexBuffer
 
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, indexType); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindIndexBuffer& args);
 
 
 struct CmdBindVertexBuffers
@@ -1499,6 +1738,8 @@ struct CmdBindVertexBuffers
     auto GetTuple() const { return std::tie(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindVertexBuffers& args);
+
 
 struct CmdDraw
 {
@@ -1510,6 +1751,8 @@ struct CmdDraw
 
     auto GetTuple() const { return std::tie(commandBuffer, vertexCount, instanceCount, firstVertex, firstInstance); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDraw& args);
 
 
 struct CmdDrawIndexed
@@ -1524,6 +1767,8 @@ struct CmdDrawIndexed
     auto GetTuple() const { return std::tie(commandBuffer, indexCount, instanceCount, firstIndex, vertexOffset, firstInstance); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndexed& args);
+
 
 struct CmdDrawIndirect
 {
@@ -1536,6 +1781,8 @@ struct CmdDrawIndirect
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, drawCount, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndirect& args);
+
 
 struct CmdDrawIndexedIndirect
 {
@@ -1547,6 +1794,8 @@ struct CmdDrawIndexedIndirect
 
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, drawCount, stride); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndexedIndirect& args);
 
 
 struct CmdBlitImage
@@ -1564,6 +1813,8 @@ struct CmdBlitImage
     auto GetTuple() const { return std::tie(commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions, filter); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBlitImage& args);
+
 
 struct CmdClearDepthStencilImage
 {
@@ -1578,6 +1829,8 @@ struct CmdClearDepthStencilImage
     auto GetTuple() const { return std::tie(commandBuffer, image, imageLayout, pDepthStencil, rangeCount, pRanges); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdClearDepthStencilImage& args);
+
 
 struct CmdClearAttachments
 {
@@ -1590,6 +1843,8 @@ struct CmdClearAttachments
 
     auto GetTuple() const { return std::tie(commandBuffer, attachmentCount, pAttachments, rectCount, pRects); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdClearAttachments& args);
 
 
 struct CmdResolveImage
@@ -1606,6 +1861,8 @@ struct CmdResolveImage
     auto GetTuple() const { return std::tie(commandBuffer, srcImage, srcImageLayout, dstImage, dstImageLayout, regionCount, pRegions); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdResolveImage& args);
+
 
 struct CmdBeginRenderPass
 {
@@ -1617,6 +1874,8 @@ struct CmdBeginRenderPass
     auto GetTuple() const { return std::tie(commandBuffer, pRenderPassBegin, contents); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginRenderPass& args);
+
 
 struct CmdNextSubpass
 {
@@ -1626,6 +1885,8 @@ struct CmdNextSubpass
     auto GetTuple() const { return std::tie(commandBuffer, contents); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdNextSubpass& args);
+
 
 struct CmdEndRenderPass
 {
@@ -1633,6 +1894,8 @@ struct CmdEndRenderPass
 
     auto GetTuple() const { return std::tie(commandBuffer); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndRenderPass& args);
 
 
 struct BindBufferMemory2
@@ -1646,6 +1909,8 @@ struct BindBufferMemory2
     auto GetTuple() const { return std::tie(result, device, bindInfoCount, pBindInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindBufferMemory2& args);
+
 
 struct BindImageMemory2
 {
@@ -1657,6 +1922,8 @@ struct BindImageMemory2
 
     auto GetTuple() const { return std::tie(result, device, bindInfoCount, pBindInfos); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindImageMemory2& args);
 
 
 struct GetDeviceGroupPeerMemoryFeatures
@@ -1671,6 +1938,8 @@ struct GetDeviceGroupPeerMemoryFeatures
     auto GetTuple() const { return std::tie(device, heapIndex, localDeviceIndex, remoteDeviceIndex, pPeerMemoryFeatures); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceGroupPeerMemoryFeatures& args);
+
 
 struct CmdSetDeviceMask
 {
@@ -1679,6 +1948,8 @@ struct CmdSetDeviceMask
 
     auto GetTuple() const { return std::tie(commandBuffer, deviceMask); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDeviceMask& args);
 
 
 struct EnumeratePhysicalDeviceGroups
@@ -1692,6 +1963,8 @@ struct EnumeratePhysicalDeviceGroups
     auto GetTuple() const { return std::tie(result, instance, pPhysicalDeviceGroupCount, pPhysicalDeviceGroupProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, EnumeratePhysicalDeviceGroups& args);
+
 
 struct GetImageMemoryRequirements2
 {
@@ -1703,6 +1976,8 @@ struct GetImageMemoryRequirements2
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageMemoryRequirements2& args);
+
 
 struct GetBufferMemoryRequirements2
 {
@@ -1713,6 +1988,8 @@ struct GetBufferMemoryRequirements2
 
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetBufferMemoryRequirements2& args);
 
 
 struct GetImageSparseMemoryRequirements2
@@ -1726,6 +2003,8 @@ struct GetImageSparseMemoryRequirements2
     auto GetTuple() const { return std::tie(device, pInfo, pSparseMemoryRequirementCount, pSparseMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageSparseMemoryRequirements2& args);
+
 
 struct GetPhysicalDeviceFeatures2
 {
@@ -1735,6 +2014,8 @@ struct GetPhysicalDeviceFeatures2
 
     auto GetTuple() const { return std::tie(physicalDevice, pFeatures); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceFeatures2& args);
 
 
 struct GetPhysicalDeviceProperties2
@@ -1746,6 +2027,8 @@ struct GetPhysicalDeviceProperties2
     auto GetTuple() const { return std::tie(physicalDevice, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceProperties2& args);
+
 
 struct GetPhysicalDeviceFormatProperties2
 {
@@ -1756,6 +2039,8 @@ struct GetPhysicalDeviceFormatProperties2
 
     auto GetTuple() const { return std::tie(physicalDevice, format, pFormatProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceFormatProperties2& args);
 
 
 struct GetPhysicalDeviceImageFormatProperties2
@@ -1769,6 +2054,8 @@ struct GetPhysicalDeviceImageFormatProperties2
     auto GetTuple() const { return std::tie(result, physicalDevice, pImageFormatInfo, pImageFormatProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceImageFormatProperties2& args);
+
 
 struct GetPhysicalDeviceQueueFamilyProperties2
 {
@@ -1780,6 +2067,8 @@ struct GetPhysicalDeviceQueueFamilyProperties2
     auto GetTuple() const { return std::tie(physicalDevice, pQueueFamilyPropertyCount, pQueueFamilyProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceQueueFamilyProperties2& args);
+
 
 struct GetPhysicalDeviceMemoryProperties2
 {
@@ -1789,6 +2078,8 @@ struct GetPhysicalDeviceMemoryProperties2
 
     auto GetTuple() const { return std::tie(physicalDevice, pMemoryProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceMemoryProperties2& args);
 
 
 struct GetPhysicalDeviceSparseImageFormatProperties2
@@ -1802,6 +2093,8 @@ struct GetPhysicalDeviceSparseImageFormatProperties2
     auto GetTuple() const { return std::tie(physicalDevice, pFormatInfo, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSparseImageFormatProperties2& args);
+
 
 struct TrimCommandPool
 {
@@ -1811,6 +2104,8 @@ struct TrimCommandPool
 
     auto GetTuple() const { return std::tie(device, commandPool, flags); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, TrimCommandPool& args);
 
 
 struct GetDeviceQueue2
@@ -1823,6 +2118,8 @@ struct GetDeviceQueue2
     auto GetTuple() const { return std::tie(device, pQueueInfo, pQueue); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceQueue2& args);
+
 
 struct GetPhysicalDeviceExternalBufferProperties
 {
@@ -1833,6 +2130,8 @@ struct GetPhysicalDeviceExternalBufferProperties
 
     auto GetTuple() const { return std::tie(physicalDevice, pExternalBufferInfo, pExternalBufferProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceExternalBufferProperties& args);
 
 
 struct GetPhysicalDeviceExternalFenceProperties
@@ -1845,6 +2144,8 @@ struct GetPhysicalDeviceExternalFenceProperties
     auto GetTuple() const { return std::tie(physicalDevice, pExternalFenceInfo, pExternalFenceProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceExternalFenceProperties& args);
+
 
 struct GetPhysicalDeviceExternalSemaphoreProperties
 {
@@ -1855,6 +2156,8 @@ struct GetPhysicalDeviceExternalSemaphoreProperties
 
     auto GetTuple() const { return std::tie(physicalDevice, pExternalSemaphoreInfo, pExternalSemaphoreProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceExternalSemaphoreProperties& args);
 
 
 struct CmdDispatchBase
@@ -1870,6 +2173,8 @@ struct CmdDispatchBase
     auto GetTuple() const { return std::tie(commandBuffer, baseGroupX, baseGroupY, baseGroupZ, groupCountX, groupCountY, groupCountZ); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDispatchBase& args);
+
 
 struct CreateDescriptorUpdateTemplate
 {
@@ -1883,6 +2188,8 @@ struct CreateDescriptorUpdateTemplate
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pDescriptorUpdateTemplate); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDescriptorUpdateTemplate& args);
+
 
 struct DestroyDescriptorUpdateTemplate
 {
@@ -1894,6 +2201,8 @@ struct DestroyDescriptorUpdateTemplate
     auto GetTuple() const { return std::tie(device, descriptorUpdateTemplate, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDescriptorUpdateTemplate& args);
+
 
 struct GetDescriptorSetLayoutSupport
 {
@@ -1904,6 +2213,8 @@ struct GetDescriptorSetLayoutSupport
 
     auto GetTuple() const { return std::tie(device, pCreateInfo, pSupport); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDescriptorSetLayoutSupport& args);
 
 
 struct CreateSamplerYcbcrConversion
@@ -1918,6 +2229,8 @@ struct CreateSamplerYcbcrConversion
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pYcbcrConversion); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateSamplerYcbcrConversion& args);
+
 
 struct DestroySamplerYcbcrConversion
 {
@@ -1929,6 +2242,8 @@ struct DestroySamplerYcbcrConversion
     auto GetTuple() const { return std::tie(device, ycbcrConversion, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroySamplerYcbcrConversion& args);
+
 
 struct ResetQueryPool
 {
@@ -1939,6 +2254,8 @@ struct ResetQueryPool
 
     auto GetTuple() const { return std::tie(device, queryPool, firstQuery, queryCount); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ResetQueryPool& args);
 
 
 struct GetSemaphoreCounterValue
@@ -1952,6 +2269,8 @@ struct GetSemaphoreCounterValue
     auto GetTuple() const { return std::tie(result, device, semaphore, pValue); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSemaphoreCounterValue& args);
+
 
 struct WaitSemaphores
 {
@@ -1964,6 +2283,8 @@ struct WaitSemaphores
     auto GetTuple() const { return std::tie(result, device, pWaitInfo, timeout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, WaitSemaphores& args);
+
 
 struct SignalSemaphore
 {
@@ -1974,6 +2295,8 @@ struct SignalSemaphore
 
     auto GetTuple() const { return std::tie(result, device, pSignalInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, SignalSemaphore& args);
 
 
 struct GetBufferDeviceAddress
@@ -1986,6 +2309,8 @@ struct GetBufferDeviceAddress
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetBufferDeviceAddress& args);
+
 
 struct GetBufferOpaqueCaptureAddress
 {
@@ -1997,6 +2322,8 @@ struct GetBufferOpaqueCaptureAddress
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetBufferOpaqueCaptureAddress& args);
+
 
 struct GetDeviceMemoryOpaqueCaptureAddress
 {
@@ -2007,6 +2334,8 @@ struct GetDeviceMemoryOpaqueCaptureAddress
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceMemoryOpaqueCaptureAddress& args);
 
 
 struct CmdDrawIndirectCount
@@ -2022,6 +2351,8 @@ struct CmdDrawIndirectCount
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndirectCount& args);
+
 
 struct CmdDrawIndexedIndirectCount
 {
@@ -2036,6 +2367,8 @@ struct CmdDrawIndexedIndirectCount
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndexedIndirectCount& args);
+
 
 struct CreateRenderPass2
 {
@@ -2049,6 +2382,8 @@ struct CreateRenderPass2
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pRenderPass); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateRenderPass2& args);
+
 
 struct CmdBeginRenderPass2
 {
@@ -2059,6 +2394,8 @@ struct CmdBeginRenderPass2
 
     auto GetTuple() const { return std::tie(commandBuffer, pRenderPassBegin, pSubpassBeginInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginRenderPass2& args);
 
 
 struct CmdNextSubpass2
@@ -2071,6 +2408,8 @@ struct CmdNextSubpass2
     auto GetTuple() const { return std::tie(commandBuffer, pSubpassBeginInfo, pSubpassEndInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdNextSubpass2& args);
+
 
 struct CmdEndRenderPass2
 {
@@ -2080,6 +2419,8 @@ struct CmdEndRenderPass2
 
     auto GetTuple() const { return std::tie(commandBuffer, pSubpassEndInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndRenderPass2& args);
 
 
 struct GetPhysicalDeviceToolProperties
@@ -2092,6 +2433,8 @@ struct GetPhysicalDeviceToolProperties
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pToolCount, pToolProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceToolProperties& args);
 
 
 struct CreatePrivateDataSlot
@@ -2106,6 +2449,8 @@ struct CreatePrivateDataSlot
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pPrivateDataSlot); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreatePrivateDataSlot& args);
+
 
 struct DestroyPrivateDataSlot
 {
@@ -2116,6 +2461,8 @@ struct DestroyPrivateDataSlot
 
     auto GetTuple() const { return std::tie(device, privateDataSlot, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyPrivateDataSlot& args);
 
 
 struct SetPrivateData
@@ -2130,6 +2477,8 @@ struct SetPrivateData
     auto GetTuple() const { return std::tie(result, device, objectType, objectHandle, privateDataSlot, data); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetPrivateData& args);
+
 
 struct GetPrivateData
 {
@@ -2143,6 +2492,8 @@ struct GetPrivateData
     auto GetTuple() const { return std::tie(device, objectType, objectHandle, privateDataSlot, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPrivateData& args);
+
 
 struct CmdPipelineBarrier2
 {
@@ -2152,6 +2503,8 @@ struct CmdPipelineBarrier2
 
     auto GetTuple() const { return std::tie(commandBuffer, pDependencyInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPipelineBarrier2& args);
 
 
 struct CmdWriteTimestamp2
@@ -2163,6 +2516,8 @@ struct CmdWriteTimestamp2
 
     auto GetTuple() const { return std::tie(commandBuffer, stage, queryPool, query); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteTimestamp2& args);
 
 
 struct QueueSubmit2
@@ -2177,6 +2532,8 @@ struct QueueSubmit2
     auto GetTuple() const { return std::tie(result, queue, submitCount, pSubmits, fence); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueSubmit2& args);
+
 
 struct CmdCopyBuffer2
 {
@@ -2186,6 +2543,8 @@ struct CmdCopyBuffer2
 
     auto GetTuple() const { return std::tie(commandBuffer, pCopyBufferInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyBuffer2& args);
 
 
 struct CmdCopyImage2
@@ -2197,6 +2556,8 @@ struct CmdCopyImage2
     auto GetTuple() const { return std::tie(commandBuffer, pCopyImageInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyImage2& args);
+
 
 struct CmdCopyBufferToImage2
 {
@@ -2207,6 +2568,8 @@ struct CmdCopyBufferToImage2
     auto GetTuple() const { return std::tie(commandBuffer, pCopyBufferToImageInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyBufferToImage2& args);
+
 
 struct CmdCopyImageToBuffer2
 {
@@ -2216,6 +2579,8 @@ struct CmdCopyImageToBuffer2
 
     auto GetTuple() const { return std::tie(commandBuffer, pCopyImageToBufferInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyImageToBuffer2& args);
 
 
 struct GetDeviceBufferMemoryRequirements
@@ -2228,6 +2593,8 @@ struct GetDeviceBufferMemoryRequirements
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceBufferMemoryRequirements& args);
+
 
 struct GetDeviceImageMemoryRequirements
 {
@@ -2238,6 +2605,8 @@ struct GetDeviceImageMemoryRequirements
 
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceImageMemoryRequirements& args);
 
 
 struct GetDeviceImageSparseMemoryRequirements
@@ -2251,6 +2620,8 @@ struct GetDeviceImageSparseMemoryRequirements
     auto GetTuple() const { return std::tie(device, pInfo, pSparseMemoryRequirementCount, pSparseMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceImageSparseMemoryRequirements& args);
+
 
 struct CmdSetEvent2
 {
@@ -2262,6 +2633,8 @@ struct CmdSetEvent2
     auto GetTuple() const { return std::tie(commandBuffer, event, pDependencyInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetEvent2& args);
+
 
 struct CmdResetEvent2
 {
@@ -2271,6 +2644,8 @@ struct CmdResetEvent2
 
     auto GetTuple() const { return std::tie(commandBuffer, event, stageMask); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdResetEvent2& args);
 
 
 struct CmdWaitEvents2
@@ -2284,6 +2659,8 @@ struct CmdWaitEvents2
     auto GetTuple() const { return std::tie(commandBuffer, eventCount, pEvents, pDependencyInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWaitEvents2& args);
+
 
 struct CmdBlitImage2
 {
@@ -2293,6 +2670,8 @@ struct CmdBlitImage2
 
     auto GetTuple() const { return std::tie(commandBuffer, pBlitImageInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBlitImage2& args);
 
 
 struct CmdResolveImage2
@@ -2304,6 +2683,8 @@ struct CmdResolveImage2
     auto GetTuple() const { return std::tie(commandBuffer, pResolveImageInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdResolveImage2& args);
+
 
 struct CmdBeginRendering
 {
@@ -2314,6 +2695,8 @@ struct CmdBeginRendering
     auto GetTuple() const { return std::tie(commandBuffer, pRenderingInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginRendering& args);
+
 
 struct CmdEndRendering
 {
@@ -2321,6 +2704,8 @@ struct CmdEndRendering
 
     auto GetTuple() const { return std::tie(commandBuffer); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndRendering& args);
 
 
 struct CmdSetCullMode
@@ -2331,6 +2716,8 @@ struct CmdSetCullMode
     auto GetTuple() const { return std::tie(commandBuffer, cullMode); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCullMode& args);
+
 
 struct CmdSetFrontFace
 {
@@ -2340,6 +2727,8 @@ struct CmdSetFrontFace
     auto GetTuple() const { return std::tie(commandBuffer, frontFace); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetFrontFace& args);
+
 
 struct CmdSetPrimitiveTopology
 {
@@ -2348,6 +2737,8 @@ struct CmdSetPrimitiveTopology
 
     auto GetTuple() const { return std::tie(commandBuffer, primitiveTopology); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPrimitiveTopology& args);
 
 
 struct CmdSetViewportWithCount
@@ -2360,6 +2751,8 @@ struct CmdSetViewportWithCount
     auto GetTuple() const { return std::tie(commandBuffer, viewportCount, pViewports); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetViewportWithCount& args);
+
 
 struct CmdSetScissorWithCount
 {
@@ -2370,6 +2763,8 @@ struct CmdSetScissorWithCount
 
     auto GetTuple() const { return std::tie(commandBuffer, scissorCount, pScissors); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetScissorWithCount& args);
 
 
 struct CmdBindVertexBuffers2
@@ -2386,6 +2781,8 @@ struct CmdBindVertexBuffers2
     auto GetTuple() const { return std::tie(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets, pSizes, pStrides); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindVertexBuffers2& args);
+
 
 struct CmdSetDepthTestEnable
 {
@@ -2394,6 +2791,8 @@ struct CmdSetDepthTestEnable
 
     auto GetTuple() const { return std::tie(commandBuffer, depthTestEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthTestEnable& args);
 
 
 struct CmdSetDepthWriteEnable
@@ -2404,6 +2803,8 @@ struct CmdSetDepthWriteEnable
     auto GetTuple() const { return std::tie(commandBuffer, depthWriteEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthWriteEnable& args);
+
 
 struct CmdSetDepthCompareOp
 {
@@ -2412,6 +2813,8 @@ struct CmdSetDepthCompareOp
 
     auto GetTuple() const { return std::tie(commandBuffer, depthCompareOp); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthCompareOp& args);
 
 
 struct CmdSetDepthBoundsTestEnable
@@ -2422,6 +2825,8 @@ struct CmdSetDepthBoundsTestEnable
     auto GetTuple() const { return std::tie(commandBuffer, depthBoundsTestEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthBoundsTestEnable& args);
+
 
 struct CmdSetStencilTestEnable
 {
@@ -2430,6 +2835,8 @@ struct CmdSetStencilTestEnable
 
     auto GetTuple() const { return std::tie(commandBuffer, stencilTestEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetStencilTestEnable& args);
 
 
 struct CmdSetStencilOp
@@ -2444,6 +2851,8 @@ struct CmdSetStencilOp
     auto GetTuple() const { return std::tie(commandBuffer, faceMask, failOp, passOp, depthFailOp, compareOp); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetStencilOp& args);
+
 
 struct CmdSetRasterizerDiscardEnable
 {
@@ -2452,6 +2861,8 @@ struct CmdSetRasterizerDiscardEnable
 
     auto GetTuple() const { return std::tie(commandBuffer, rasterizerDiscardEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRasterizerDiscardEnable& args);
 
 
 struct CmdSetDepthBiasEnable
@@ -2462,6 +2873,8 @@ struct CmdSetDepthBiasEnable
     auto GetTuple() const { return std::tie(commandBuffer, depthBiasEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthBiasEnable& args);
+
 
 struct CmdSetPrimitiveRestartEnable
 {
@@ -2470,6 +2883,8 @@ struct CmdSetPrimitiveRestartEnable
 
     auto GetTuple() const { return std::tie(commandBuffer, primitiveRestartEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPrimitiveRestartEnable& args);
 
 
 struct MapMemory2
@@ -2483,6 +2898,8 @@ struct MapMemory2
     auto GetTuple() const { return std::tie(result, device, pMemoryMapInfo, ppData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, MapMemory2& args);
+
 
 struct UnmapMemory2
 {
@@ -2494,6 +2911,8 @@ struct UnmapMemory2
     auto GetTuple() const { return std::tie(result, device, pMemoryUnmapInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, UnmapMemory2& args);
+
 
 struct GetDeviceImageSubresourceLayout
 {
@@ -2504,6 +2923,8 @@ struct GetDeviceImageSubresourceLayout
 
     auto GetTuple() const { return std::tie(device, pInfo, pLayout); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceImageSubresourceLayout& args);
 
 
 struct GetImageSubresourceLayout2
@@ -2517,6 +2938,8 @@ struct GetImageSubresourceLayout2
     auto GetTuple() const { return std::tie(device, image, pSubresource, pLayout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageSubresourceLayout2& args);
+
 
 struct CopyMemoryToImage
 {
@@ -2527,6 +2950,8 @@ struct CopyMemoryToImage
 
     auto GetTuple() const { return std::tie(result, device, pCopyMemoryToImageInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyMemoryToImage& args);
 
 
 struct CopyImageToMemory
@@ -2539,6 +2964,8 @@ struct CopyImageToMemory
     auto GetTuple() const { return std::tie(result, device, pCopyImageToMemoryInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyImageToMemory& args);
+
 
 struct CopyImageToImage
 {
@@ -2549,6 +2976,8 @@ struct CopyImageToImage
 
     auto GetTuple() const { return std::tie(result, device, pCopyImageToImageInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyImageToImage& args);
 
 
 struct TransitionImageLayout
@@ -2561,6 +2990,8 @@ struct TransitionImageLayout
 
     auto GetTuple() const { return std::tie(result, device, transitionCount, pTransitions); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, TransitionImageLayout& args);
 
 
 struct CmdPushDescriptorSet
@@ -2576,6 +3007,8 @@ struct CmdPushDescriptorSet
     auto GetTuple() const { return std::tie(commandBuffer, pipelineBindPoint, layout, set, descriptorWriteCount, pDescriptorWrites); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushDescriptorSet& args);
+
 
 struct CmdBindDescriptorSets2
 {
@@ -2585,6 +3018,8 @@ struct CmdBindDescriptorSets2
 
     auto GetTuple() const { return std::tie(commandBuffer, pBindDescriptorSetsInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindDescriptorSets2& args);
 
 
 struct CmdPushConstants2
@@ -2596,6 +3031,8 @@ struct CmdPushConstants2
     auto GetTuple() const { return std::tie(commandBuffer, pPushConstantsInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushConstants2& args);
+
 
 struct CmdPushDescriptorSet2
 {
@@ -2606,6 +3043,8 @@ struct CmdPushDescriptorSet2
     auto GetTuple() const { return std::tie(commandBuffer, pPushDescriptorSetInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushDescriptorSet2& args);
+
 
 struct CmdSetLineStipple
 {
@@ -2615,6 +3054,8 @@ struct CmdSetLineStipple
 
     auto GetTuple() const { return std::tie(commandBuffer, lineStippleFactor, lineStipplePattern); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetLineStipple& args);
 
 
 struct CmdBindIndexBuffer2
@@ -2628,6 +3069,8 @@ struct CmdBindIndexBuffer2
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, size, indexType); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindIndexBuffer2& args);
+
 
 struct GetRenderingAreaGranularity
 {
@@ -2639,6 +3082,8 @@ struct GetRenderingAreaGranularity
     auto GetTuple() const { return std::tie(device, pRenderingAreaInfo, pGranularity); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRenderingAreaGranularity& args);
+
 
 struct CmdSetRenderingAttachmentLocations
 {
@@ -2648,6 +3093,8 @@ struct CmdSetRenderingAttachmentLocations
 
     auto GetTuple() const { return std::tie(commandBuffer, pLocationInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRenderingAttachmentLocations& args);
 
 
 struct CmdSetRenderingInputAttachmentIndices
@@ -2659,6 +3106,8 @@ struct CmdSetRenderingInputAttachmentIndices
     auto GetTuple() const { return std::tie(commandBuffer, pInputAttachmentIndexInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRenderingInputAttachmentIndices& args);
+
 
 struct DestroySurfaceKHR
 {
@@ -2669,6 +3118,8 @@ struct DestroySurfaceKHR
 
     auto GetTuple() const { return std::tie(instance, surface, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroySurfaceKHR& args);
 
 
 struct GetPhysicalDeviceSurfaceSupportKHR
@@ -2683,6 +3134,8 @@ struct GetPhysicalDeviceSurfaceSupportKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, surface, pSupported); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSurfaceSupportKHR& args);
+
 
 struct GetPhysicalDeviceSurfaceCapabilitiesKHR
 {
@@ -2694,6 +3147,8 @@ struct GetPhysicalDeviceSurfaceCapabilitiesKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, surface, pSurfaceCapabilities); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSurfaceCapabilitiesKHR& args);
 
 
 struct GetPhysicalDeviceSurfaceFormatsKHR
@@ -2708,6 +3163,8 @@ struct GetPhysicalDeviceSurfaceFormatsKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, surface, pSurfaceFormatCount, pSurfaceFormats); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSurfaceFormatsKHR& args);
+
 
 struct GetPhysicalDeviceSurfacePresentModesKHR
 {
@@ -2720,6 +3177,8 @@ struct GetPhysicalDeviceSurfacePresentModesKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, surface, pPresentModeCount, pPresentModes); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSurfacePresentModesKHR& args);
 
 
 struct CreateSwapchainKHR
@@ -2734,6 +3193,8 @@ struct CreateSwapchainKHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pSwapchain); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateSwapchainKHR& args);
+
 
 struct DestroySwapchainKHR
 {
@@ -2744,6 +3205,8 @@ struct DestroySwapchainKHR
 
     auto GetTuple() const { return std::tie(device, swapchain, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroySwapchainKHR& args);
 
 
 struct GetSwapchainImagesKHR
@@ -2757,6 +3220,8 @@ struct GetSwapchainImagesKHR
 
     auto GetTuple() const { return std::tie(result, device, swapchain, pSwapchainImageCount, pSwapchainImages); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSwapchainImagesKHR& args);
 
 
 struct AcquireNextImageKHR
@@ -2773,6 +3238,8 @@ struct AcquireNextImageKHR
     auto GetTuple() const { return std::tie(result, device, swapchain, timeout, semaphore, fence, pImageIndex); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, AcquireNextImageKHR& args);
+
 
 struct QueuePresentKHR
 {
@@ -2783,6 +3250,8 @@ struct QueuePresentKHR
 
     auto GetTuple() const { return std::tie(result, queue, pPresentInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueuePresentKHR& args);
 
 
 struct GetDeviceGroupPresentCapabilitiesKHR
@@ -2795,6 +3264,8 @@ struct GetDeviceGroupPresentCapabilitiesKHR
     auto GetTuple() const { return std::tie(result, device, pDeviceGroupPresentCapabilities); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceGroupPresentCapabilitiesKHR& args);
+
 
 struct GetDeviceGroupSurfacePresentModesKHR
 {
@@ -2806,6 +3277,8 @@ struct GetDeviceGroupSurfacePresentModesKHR
 
     auto GetTuple() const { return std::tie(result, device, surface, pModes); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceGroupSurfacePresentModesKHR& args);
 
 
 struct GetPhysicalDevicePresentRectanglesKHR
@@ -2820,6 +3293,8 @@ struct GetPhysicalDevicePresentRectanglesKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, surface, pRectCount, pRects); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDevicePresentRectanglesKHR& args);
+
 
 struct AcquireNextImage2KHR
 {
@@ -2831,6 +3306,8 @@ struct AcquireNextImage2KHR
 
     auto GetTuple() const { return std::tie(result, device, pAcquireInfo, pImageIndex); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, AcquireNextImage2KHR& args);
 
 
 struct GetPhysicalDeviceDisplayPropertiesKHR
@@ -2844,6 +3321,8 @@ struct GetPhysicalDeviceDisplayPropertiesKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceDisplayPropertiesKHR& args);
+
 
 struct GetPhysicalDeviceDisplayPlanePropertiesKHR
 {
@@ -2855,6 +3334,8 @@ struct GetPhysicalDeviceDisplayPlanePropertiesKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceDisplayPlanePropertiesKHR& args);
 
 
 struct GetDisplayPlaneSupportedDisplaysKHR
@@ -2869,6 +3350,8 @@ struct GetDisplayPlaneSupportedDisplaysKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, planeIndex, pDisplayCount, pDisplays); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDisplayPlaneSupportedDisplaysKHR& args);
+
 
 struct GetDisplayModePropertiesKHR
 {
@@ -2881,6 +3364,8 @@ struct GetDisplayModePropertiesKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, display, pPropertyCount, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDisplayModePropertiesKHR& args);
 
 
 struct CreateDisplayModeKHR
@@ -2896,6 +3381,8 @@ struct CreateDisplayModeKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, display, pCreateInfo, pAllocator, pMode); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDisplayModeKHR& args);
+
 
 struct GetDisplayPlaneCapabilitiesKHR
 {
@@ -2909,6 +3396,8 @@ struct GetDisplayPlaneCapabilitiesKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, mode, planeIndex, pCapabilities); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDisplayPlaneCapabilitiesKHR& args);
+
 
 struct CreateDisplayPlaneSurfaceKHR
 {
@@ -2921,6 +3410,8 @@ struct CreateDisplayPlaneSurfaceKHR
 
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDisplayPlaneSurfaceKHR& args);
 
 
 struct CreateSharedSwapchainsKHR
@@ -2936,6 +3427,8 @@ struct CreateSharedSwapchainsKHR
     auto GetTuple() const { return std::tie(result, device, swapchainCount, pCreateInfos, pAllocator, pSwapchains); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateSharedSwapchainsKHR& args);
+
 
 struct CreateXlibSurfaceKHR
 {
@@ -2949,6 +3442,8 @@ struct CreateXlibSurfaceKHR
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateXlibSurfaceKHR& args);
+
 
 struct GetPhysicalDeviceXlibPresentationSupportKHR
 {
@@ -2960,6 +3455,8 @@ struct GetPhysicalDeviceXlibPresentationSupportKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, dpy, visualID); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceXlibPresentationSupportKHR& args);
 
 
 struct CreateXcbSurfaceKHR
@@ -2974,6 +3471,8 @@ struct CreateXcbSurfaceKHR
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateXcbSurfaceKHR& args);
+
 
 struct GetPhysicalDeviceXcbPresentationSupportKHR
 {
@@ -2985,6 +3484,8 @@ struct GetPhysicalDeviceXcbPresentationSupportKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, connection, visual_id); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceXcbPresentationSupportKHR& args);
 
 
 struct CreateWaylandSurfaceKHR
@@ -2999,6 +3500,8 @@ struct CreateWaylandSurfaceKHR
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateWaylandSurfaceKHR& args);
+
 
 struct GetPhysicalDeviceWaylandPresentationSupportKHR
 {
@@ -3009,6 +3512,8 @@ struct GetPhysicalDeviceWaylandPresentationSupportKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, display); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceWaylandPresentationSupportKHR& args);
 
 
 struct CreateAndroidSurfaceKHR
@@ -3023,6 +3528,8 @@ struct CreateAndroidSurfaceKHR
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateAndroidSurfaceKHR& args);
+
 
 struct CreateWin32SurfaceKHR
 {
@@ -3036,6 +3543,8 @@ struct CreateWin32SurfaceKHR
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateWin32SurfaceKHR& args);
+
 
 struct GetPhysicalDeviceWin32PresentationSupportKHR
 {
@@ -3045,6 +3554,8 @@ struct GetPhysicalDeviceWin32PresentationSupportKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceWin32PresentationSupportKHR& args);
 
 
 struct GetPhysicalDeviceVideoCapabilitiesKHR
@@ -3057,6 +3568,8 @@ struct GetPhysicalDeviceVideoCapabilitiesKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pVideoProfile, pCapabilities); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceVideoCapabilitiesKHR& args);
 
 
 struct GetPhysicalDeviceVideoFormatPropertiesKHR
@@ -3071,6 +3584,8 @@ struct GetPhysicalDeviceVideoFormatPropertiesKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, pVideoFormatInfo, pVideoFormatPropertyCount, pVideoFormatProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceVideoFormatPropertiesKHR& args);
+
 
 struct CreateVideoSessionKHR
 {
@@ -3084,6 +3599,8 @@ struct CreateVideoSessionKHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pVideoSession); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateVideoSessionKHR& args);
+
 
 struct DestroyVideoSessionKHR
 {
@@ -3094,6 +3611,8 @@ struct DestroyVideoSessionKHR
 
     auto GetTuple() const { return std::tie(device, videoSession, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyVideoSessionKHR& args);
 
 
 struct GetVideoSessionMemoryRequirementsKHR
@@ -3108,6 +3627,8 @@ struct GetVideoSessionMemoryRequirementsKHR
     auto GetTuple() const { return std::tie(result, device, videoSession, pMemoryRequirementsCount, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetVideoSessionMemoryRequirementsKHR& args);
+
 
 struct BindVideoSessionMemoryKHR
 {
@@ -3120,6 +3641,8 @@ struct BindVideoSessionMemoryKHR
 
     auto GetTuple() const { return std::tie(result, device, videoSession, bindSessionMemoryInfoCount, pBindSessionMemoryInfos); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindVideoSessionMemoryKHR& args);
 
 
 struct CreateVideoSessionParametersKHR
@@ -3134,6 +3657,8 @@ struct CreateVideoSessionParametersKHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pVideoSessionParameters); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateVideoSessionParametersKHR& args);
+
 
 struct UpdateVideoSessionParametersKHR
 {
@@ -3146,6 +3671,8 @@ struct UpdateVideoSessionParametersKHR
     auto GetTuple() const { return std::tie(result, device, videoSessionParameters, pUpdateInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, UpdateVideoSessionParametersKHR& args);
+
 
 struct DestroyVideoSessionParametersKHR
 {
@@ -3157,6 +3684,8 @@ struct DestroyVideoSessionParametersKHR
     auto GetTuple() const { return std::tie(device, videoSessionParameters, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyVideoSessionParametersKHR& args);
+
 
 struct CmdBeginVideoCodingKHR
 {
@@ -3166,6 +3695,8 @@ struct CmdBeginVideoCodingKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pBeginInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginVideoCodingKHR& args);
 
 
 struct CmdEndVideoCodingKHR
@@ -3177,6 +3708,8 @@ struct CmdEndVideoCodingKHR
     auto GetTuple() const { return std::tie(commandBuffer, pEndCodingInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndVideoCodingKHR& args);
+
 
 struct CmdControlVideoCodingKHR
 {
@@ -3186,6 +3719,8 @@ struct CmdControlVideoCodingKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pCodingControlInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdControlVideoCodingKHR& args);
 
 
 struct CmdDecodeVideoKHR
@@ -3197,6 +3732,8 @@ struct CmdDecodeVideoKHR
     auto GetTuple() const { return std::tie(commandBuffer, pDecodeInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDecodeVideoKHR& args);
+
 
 struct CmdBeginRenderingKHR
 {
@@ -3207,6 +3744,8 @@ struct CmdBeginRenderingKHR
     auto GetTuple() const { return std::tie(commandBuffer, pRenderingInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginRenderingKHR& args);
+
 
 struct CmdEndRenderingKHR
 {
@@ -3214,6 +3753,8 @@ struct CmdEndRenderingKHR
 
     auto GetTuple() const { return std::tie(commandBuffer); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndRenderingKHR& args);
 
 
 struct GetPhysicalDeviceFeatures2KHR
@@ -3225,6 +3766,8 @@ struct GetPhysicalDeviceFeatures2KHR
     auto GetTuple() const { return std::tie(physicalDevice, pFeatures); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceFeatures2KHR& args);
+
 
 struct GetPhysicalDeviceProperties2KHR
 {
@@ -3234,6 +3777,8 @@ struct GetPhysicalDeviceProperties2KHR
 
     auto GetTuple() const { return std::tie(physicalDevice, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceProperties2KHR& args);
 
 
 struct GetPhysicalDeviceFormatProperties2KHR
@@ -3245,6 +3790,8 @@ struct GetPhysicalDeviceFormatProperties2KHR
 
     auto GetTuple() const { return std::tie(physicalDevice, format, pFormatProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceFormatProperties2KHR& args);
 
 
 struct GetPhysicalDeviceImageFormatProperties2KHR
@@ -3258,6 +3805,8 @@ struct GetPhysicalDeviceImageFormatProperties2KHR
     auto GetTuple() const { return std::tie(result, physicalDevice, pImageFormatInfo, pImageFormatProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceImageFormatProperties2KHR& args);
+
 
 struct GetPhysicalDeviceQueueFamilyProperties2KHR
 {
@@ -3269,6 +3818,8 @@ struct GetPhysicalDeviceQueueFamilyProperties2KHR
     auto GetTuple() const { return std::tie(physicalDevice, pQueueFamilyPropertyCount, pQueueFamilyProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceQueueFamilyProperties2KHR& args);
+
 
 struct GetPhysicalDeviceMemoryProperties2KHR
 {
@@ -3278,6 +3829,8 @@ struct GetPhysicalDeviceMemoryProperties2KHR
 
     auto GetTuple() const { return std::tie(physicalDevice, pMemoryProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceMemoryProperties2KHR& args);
 
 
 struct GetPhysicalDeviceSparseImageFormatProperties2KHR
@@ -3290,6 +3843,8 @@ struct GetPhysicalDeviceSparseImageFormatProperties2KHR
 
     auto GetTuple() const { return std::tie(physicalDevice, pFormatInfo, pPropertyCount, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSparseImageFormatProperties2KHR& args);
 
 
 struct GetDeviceGroupPeerMemoryFeaturesKHR
@@ -3304,6 +3859,8 @@ struct GetDeviceGroupPeerMemoryFeaturesKHR
     auto GetTuple() const { return std::tie(device, heapIndex, localDeviceIndex, remoteDeviceIndex, pPeerMemoryFeatures); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceGroupPeerMemoryFeaturesKHR& args);
+
 
 struct CmdSetDeviceMaskKHR
 {
@@ -3312,6 +3869,8 @@ struct CmdSetDeviceMaskKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, deviceMask); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDeviceMaskKHR& args);
 
 
 struct CmdDispatchBaseKHR
@@ -3327,6 +3886,8 @@ struct CmdDispatchBaseKHR
     auto GetTuple() const { return std::tie(commandBuffer, baseGroupX, baseGroupY, baseGroupZ, groupCountX, groupCountY, groupCountZ); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDispatchBaseKHR& args);
+
 
 struct TrimCommandPoolKHR
 {
@@ -3336,6 +3897,8 @@ struct TrimCommandPoolKHR
 
     auto GetTuple() const { return std::tie(device, commandPool, flags); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, TrimCommandPoolKHR& args);
 
 
 struct EnumeratePhysicalDeviceGroupsKHR
@@ -3349,6 +3912,8 @@ struct EnumeratePhysicalDeviceGroupsKHR
     auto GetTuple() const { return std::tie(result, instance, pPhysicalDeviceGroupCount, pPhysicalDeviceGroupProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, EnumeratePhysicalDeviceGroupsKHR& args);
+
 
 struct GetPhysicalDeviceExternalBufferPropertiesKHR
 {
@@ -3359,6 +3924,8 @@ struct GetPhysicalDeviceExternalBufferPropertiesKHR
 
     auto GetTuple() const { return std::tie(physicalDevice, pExternalBufferInfo, pExternalBufferProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceExternalBufferPropertiesKHR& args);
 
 
 struct GetMemoryWin32HandleKHR
@@ -3371,6 +3938,8 @@ struct GetMemoryWin32HandleKHR
 
     auto GetTuple() const { return std::tie(result, device, pGetWin32HandleInfo, pHandle); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryWin32HandleKHR& args);
 
 
 struct GetMemoryWin32HandlePropertiesKHR
@@ -3385,6 +3954,8 @@ struct GetMemoryWin32HandlePropertiesKHR
     auto GetTuple() const { return std::tie(result, device, handleType, handle, pMemoryWin32HandleProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryWin32HandlePropertiesKHR& args);
+
 
 struct GetMemoryFdKHR
 {
@@ -3396,6 +3967,8 @@ struct GetMemoryFdKHR
 
     auto GetTuple() const { return std::tie(result, device, pGetFdInfo, pFd); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryFdKHR& args);
 
 
 struct GetMemoryFdPropertiesKHR
@@ -3410,6 +3983,8 @@ struct GetMemoryFdPropertiesKHR
     auto GetTuple() const { return std::tie(result, device, handleType, fd, pMemoryFdProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryFdPropertiesKHR& args);
+
 
 struct GetPhysicalDeviceExternalSemaphorePropertiesKHR
 {
@@ -3421,6 +3996,8 @@ struct GetPhysicalDeviceExternalSemaphorePropertiesKHR
     auto GetTuple() const { return std::tie(physicalDevice, pExternalSemaphoreInfo, pExternalSemaphoreProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceExternalSemaphorePropertiesKHR& args);
+
 
 struct ImportSemaphoreWin32HandleKHR
 {
@@ -3431,6 +4008,8 @@ struct ImportSemaphoreWin32HandleKHR
 
     auto GetTuple() const { return std::tie(result, device, pImportSemaphoreWin32HandleInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ImportSemaphoreWin32HandleKHR& args);
 
 
 struct GetSemaphoreWin32HandleKHR
@@ -3444,6 +4023,8 @@ struct GetSemaphoreWin32HandleKHR
     auto GetTuple() const { return std::tie(result, device, pGetWin32HandleInfo, pHandle); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSemaphoreWin32HandleKHR& args);
+
 
 struct ImportSemaphoreFdKHR
 {
@@ -3454,6 +4035,8 @@ struct ImportSemaphoreFdKHR
 
     auto GetTuple() const { return std::tie(result, device, pImportSemaphoreFdInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ImportSemaphoreFdKHR& args);
 
 
 struct GetSemaphoreFdKHR
@@ -3466,6 +4049,8 @@ struct GetSemaphoreFdKHR
 
     auto GetTuple() const { return std::tie(result, device, pGetFdInfo, pFd); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSemaphoreFdKHR& args);
 
 
 struct CmdPushDescriptorSetKHR
@@ -3481,6 +4066,8 @@ struct CmdPushDescriptorSetKHR
     auto GetTuple() const { return std::tie(commandBuffer, pipelineBindPoint, layout, set, descriptorWriteCount, pDescriptorWrites); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushDescriptorSetKHR& args);
+
 
 struct CreateDescriptorUpdateTemplateKHR
 {
@@ -3494,6 +4081,8 @@ struct CreateDescriptorUpdateTemplateKHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pDescriptorUpdateTemplate); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDescriptorUpdateTemplateKHR& args);
+
 
 struct DestroyDescriptorUpdateTemplateKHR
 {
@@ -3504,6 +4093,8 @@ struct DestroyDescriptorUpdateTemplateKHR
 
     auto GetTuple() const { return std::tie(device, descriptorUpdateTemplate, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDescriptorUpdateTemplateKHR& args);
 
 
 struct CreateRenderPass2KHR
@@ -3518,6 +4109,8 @@ struct CreateRenderPass2KHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pRenderPass); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateRenderPass2KHR& args);
+
 
 struct CmdBeginRenderPass2KHR
 {
@@ -3528,6 +4121,8 @@ struct CmdBeginRenderPass2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pRenderPassBegin, pSubpassBeginInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginRenderPass2KHR& args);
 
 
 struct CmdNextSubpass2KHR
@@ -3540,6 +4135,8 @@ struct CmdNextSubpass2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pSubpassBeginInfo, pSubpassEndInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdNextSubpass2KHR& args);
+
 
 struct CmdEndRenderPass2KHR
 {
@@ -3550,6 +4147,8 @@ struct CmdEndRenderPass2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pSubpassEndInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndRenderPass2KHR& args);
+
 
 struct GetSwapchainStatusKHR
 {
@@ -3559,6 +4158,8 @@ struct GetSwapchainStatusKHR
 
     auto GetTuple() const { return std::tie(result, device, swapchain); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSwapchainStatusKHR& args);
 
 
 struct GetPhysicalDeviceExternalFencePropertiesKHR
@@ -3571,6 +4172,8 @@ struct GetPhysicalDeviceExternalFencePropertiesKHR
     auto GetTuple() const { return std::tie(physicalDevice, pExternalFenceInfo, pExternalFenceProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceExternalFencePropertiesKHR& args);
+
 
 struct ImportFenceWin32HandleKHR
 {
@@ -3581,6 +4184,8 @@ struct ImportFenceWin32HandleKHR
 
     auto GetTuple() const { return std::tie(result, device, pImportFenceWin32HandleInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ImportFenceWin32HandleKHR& args);
 
 
 struct GetFenceWin32HandleKHR
@@ -3594,6 +4199,8 @@ struct GetFenceWin32HandleKHR
     auto GetTuple() const { return std::tie(result, device, pGetWin32HandleInfo, pHandle); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetFenceWin32HandleKHR& args);
+
 
 struct ImportFenceFdKHR
 {
@@ -3604,6 +4211,8 @@ struct ImportFenceFdKHR
 
     auto GetTuple() const { return std::tie(result, device, pImportFenceFdInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ImportFenceFdKHR& args);
 
 
 struct GetFenceFdKHR
@@ -3616,6 +4225,8 @@ struct GetFenceFdKHR
 
     auto GetTuple() const { return std::tie(result, device, pGetFdInfo, pFd); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetFenceFdKHR& args);
 
 
 struct EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
@@ -3631,6 +4242,8 @@ struct EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, pCounterCount, pCounters, pCounterDescriptions); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, EnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR& args);
+
 
 struct GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
 {
@@ -3641,6 +4254,8 @@ struct GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
 
     auto GetTuple() const { return std::tie(physicalDevice, pPerformanceQueryCreateInfo, pNumPasses); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR& args);
 
 
 struct AcquireProfilingLockKHR
@@ -3653,6 +4268,8 @@ struct AcquireProfilingLockKHR
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, AcquireProfilingLockKHR& args);
+
 
 struct ReleaseProfilingLockKHR
 {
@@ -3660,6 +4277,8 @@ struct ReleaseProfilingLockKHR
 
     auto GetTuple() const { return std::tie(device); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ReleaseProfilingLockKHR& args);
 
 
 struct GetPhysicalDeviceSurfaceCapabilities2KHR
@@ -3672,6 +4291,8 @@ struct GetPhysicalDeviceSurfaceCapabilities2KHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pSurfaceInfo, pSurfaceCapabilities); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSurfaceCapabilities2KHR& args);
 
 
 struct GetPhysicalDeviceSurfaceFormats2KHR
@@ -3686,6 +4307,8 @@ struct GetPhysicalDeviceSurfaceFormats2KHR
     auto GetTuple() const { return std::tie(result, physicalDevice, pSurfaceInfo, pSurfaceFormatCount, pSurfaceFormats); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSurfaceFormats2KHR& args);
+
 
 struct GetPhysicalDeviceDisplayProperties2KHR
 {
@@ -3698,6 +4321,8 @@ struct GetPhysicalDeviceDisplayProperties2KHR
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceDisplayProperties2KHR& args);
+
 
 struct GetPhysicalDeviceDisplayPlaneProperties2KHR
 {
@@ -3709,6 +4334,8 @@ struct GetPhysicalDeviceDisplayPlaneProperties2KHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceDisplayPlaneProperties2KHR& args);
 
 
 struct GetDisplayModeProperties2KHR
@@ -3723,6 +4350,8 @@ struct GetDisplayModeProperties2KHR
     auto GetTuple() const { return std::tie(result, physicalDevice, display, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDisplayModeProperties2KHR& args);
+
 
 struct GetDisplayPlaneCapabilities2KHR
 {
@@ -3735,6 +4364,8 @@ struct GetDisplayPlaneCapabilities2KHR
     auto GetTuple() const { return std::tie(result, physicalDevice, pDisplayPlaneInfo, pCapabilities); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDisplayPlaneCapabilities2KHR& args);
+
 
 struct GetImageMemoryRequirements2KHR
 {
@@ -3745,6 +4376,8 @@ struct GetImageMemoryRequirements2KHR
 
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageMemoryRequirements2KHR& args);
 
 
 struct GetBufferMemoryRequirements2KHR
@@ -3757,6 +4390,8 @@ struct GetBufferMemoryRequirements2KHR
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetBufferMemoryRequirements2KHR& args);
+
 
 struct GetImageSparseMemoryRequirements2KHR
 {
@@ -3768,6 +4403,8 @@ struct GetImageSparseMemoryRequirements2KHR
 
     auto GetTuple() const { return std::tie(device, pInfo, pSparseMemoryRequirementCount, pSparseMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageSparseMemoryRequirements2KHR& args);
 
 
 struct CreateSamplerYcbcrConversionKHR
@@ -3782,6 +4419,8 @@ struct CreateSamplerYcbcrConversionKHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pYcbcrConversion); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateSamplerYcbcrConversionKHR& args);
+
 
 struct DestroySamplerYcbcrConversionKHR
 {
@@ -3792,6 +4431,8 @@ struct DestroySamplerYcbcrConversionKHR
 
     auto GetTuple() const { return std::tie(device, ycbcrConversion, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroySamplerYcbcrConversionKHR& args);
 
 
 struct BindBufferMemory2KHR
@@ -3805,6 +4446,8 @@ struct BindBufferMemory2KHR
     auto GetTuple() const { return std::tie(result, device, bindInfoCount, pBindInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindBufferMemory2KHR& args);
+
 
 struct BindImageMemory2KHR
 {
@@ -3817,6 +4460,8 @@ struct BindImageMemory2KHR
     auto GetTuple() const { return std::tie(result, device, bindInfoCount, pBindInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindImageMemory2KHR& args);
+
 
 struct GetDescriptorSetLayoutSupportKHR
 {
@@ -3827,6 +4472,8 @@ struct GetDescriptorSetLayoutSupportKHR
 
     auto GetTuple() const { return std::tie(device, pCreateInfo, pSupport); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDescriptorSetLayoutSupportKHR& args);
 
 
 struct CmdDrawIndirectCountKHR
@@ -3842,6 +4489,8 @@ struct CmdDrawIndirectCountKHR
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndirectCountKHR& args);
+
 
 struct CmdDrawIndexedIndirectCountKHR
 {
@@ -3856,6 +4505,8 @@ struct CmdDrawIndexedIndirectCountKHR
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndexedIndirectCountKHR& args);
+
 
 struct GetSemaphoreCounterValueKHR
 {
@@ -3867,6 +4518,8 @@ struct GetSemaphoreCounterValueKHR
 
     auto GetTuple() const { return std::tie(result, device, semaphore, pValue); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSemaphoreCounterValueKHR& args);
 
 
 struct WaitSemaphoresKHR
@@ -3880,6 +4533,8 @@ struct WaitSemaphoresKHR
     auto GetTuple() const { return std::tie(result, device, pWaitInfo, timeout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, WaitSemaphoresKHR& args);
+
 
 struct SignalSemaphoreKHR
 {
@@ -3890,6 +4545,8 @@ struct SignalSemaphoreKHR
 
     auto GetTuple() const { return std::tie(result, device, pSignalInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, SignalSemaphoreKHR& args);
 
 
 struct GetPhysicalDeviceFragmentShadingRatesKHR
@@ -3903,6 +4560,8 @@ struct GetPhysicalDeviceFragmentShadingRatesKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, pFragmentShadingRateCount, pFragmentShadingRates); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceFragmentShadingRatesKHR& args);
+
 
 struct CmdSetFragmentShadingRateKHR
 {
@@ -3914,6 +4573,8 @@ struct CmdSetFragmentShadingRateKHR
     auto GetTuple() const { return std::tie(commandBuffer, pFragmentSize, combinerOps); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetFragmentShadingRateKHR& args);
+
 
 struct CmdSetRenderingAttachmentLocationsKHR
 {
@@ -3924,6 +4585,8 @@ struct CmdSetRenderingAttachmentLocationsKHR
     auto GetTuple() const { return std::tie(commandBuffer, pLocationInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRenderingAttachmentLocationsKHR& args);
+
 
 struct CmdSetRenderingInputAttachmentIndicesKHR
 {
@@ -3933,6 +4596,8 @@ struct CmdSetRenderingInputAttachmentIndicesKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pInputAttachmentIndexInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRenderingInputAttachmentIndicesKHR& args);
 
 
 struct WaitForPresentKHR
@@ -3946,6 +4611,8 @@ struct WaitForPresentKHR
     auto GetTuple() const { return std::tie(result, device, swapchain, presentId, timeout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, WaitForPresentKHR& args);
+
 
 struct GetBufferDeviceAddressKHR
 {
@@ -3956,6 +4623,8 @@ struct GetBufferDeviceAddressKHR
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetBufferDeviceAddressKHR& args);
 
 
 struct GetBufferOpaqueCaptureAddressKHR
@@ -3968,6 +4637,8 @@ struct GetBufferOpaqueCaptureAddressKHR
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetBufferOpaqueCaptureAddressKHR& args);
+
 
 struct GetDeviceMemoryOpaqueCaptureAddressKHR
 {
@@ -3978,6 +4649,8 @@ struct GetDeviceMemoryOpaqueCaptureAddressKHR
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceMemoryOpaqueCaptureAddressKHR& args);
 
 
 struct CreateDeferredOperationKHR
@@ -3991,6 +4664,8 @@ struct CreateDeferredOperationKHR
     auto GetTuple() const { return std::tie(result, device, pAllocator, pDeferredOperation); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDeferredOperationKHR& args);
+
 
 struct DestroyDeferredOperationKHR
 {
@@ -4002,6 +4677,8 @@ struct DestroyDeferredOperationKHR
     auto GetTuple() const { return std::tie(device, operation, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDeferredOperationKHR& args);
+
 
 struct GetDeferredOperationMaxConcurrencyKHR
 {
@@ -4012,6 +4689,8 @@ struct GetDeferredOperationMaxConcurrencyKHR
     auto GetTuple() const { return std::tie(result, device, operation); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeferredOperationMaxConcurrencyKHR& args);
+
 
 struct GetDeferredOperationResultKHR
 {
@@ -4021,6 +4700,8 @@ struct GetDeferredOperationResultKHR
 
     auto GetTuple() const { return std::tie(result, device, operation); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeferredOperationResultKHR& args);
 
 
 struct GetPipelineExecutablePropertiesKHR
@@ -4035,6 +4716,8 @@ struct GetPipelineExecutablePropertiesKHR
     auto GetTuple() const { return std::tie(result, device, pPipelineInfo, pExecutableCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPipelineExecutablePropertiesKHR& args);
+
 
 struct GetPipelineExecutableStatisticsKHR
 {
@@ -4047,6 +4730,8 @@ struct GetPipelineExecutableStatisticsKHR
 
     auto GetTuple() const { return std::tie(result, device, pExecutableInfo, pStatisticCount, pStatistics); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPipelineExecutableStatisticsKHR& args);
 
 
 struct GetPipelineExecutableInternalRepresentationsKHR
@@ -4061,6 +4746,8 @@ struct GetPipelineExecutableInternalRepresentationsKHR
     auto GetTuple() const { return std::tie(result, device, pExecutableInfo, pInternalRepresentationCount, pInternalRepresentations); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPipelineExecutableInternalRepresentationsKHR& args);
+
 
 struct MapMemory2KHR
 {
@@ -4073,6 +4760,8 @@ struct MapMemory2KHR
     auto GetTuple() const { return std::tie(result, device, pMemoryMapInfo, ppData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, MapMemory2KHR& args);
+
 
 struct UnmapMemory2KHR
 {
@@ -4083,6 +4772,8 @@ struct UnmapMemory2KHR
 
     auto GetTuple() const { return std::tie(result, device, pMemoryUnmapInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, UnmapMemory2KHR& args);
 
 
 struct GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
@@ -4095,6 +4786,8 @@ struct GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pQualityLevelInfo, pQualityLevelProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR& args);
 
 
 struct GetEncodedVideoSessionParametersKHR
@@ -4110,6 +4803,8 @@ struct GetEncodedVideoSessionParametersKHR
     auto GetTuple() const { return std::tie(result, device, pVideoSessionParametersInfo, pFeedbackInfo, pDataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetEncodedVideoSessionParametersKHR& args);
+
 
 struct CmdEncodeVideoKHR
 {
@@ -4119,6 +4814,8 @@ struct CmdEncodeVideoKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pEncodeInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEncodeVideoKHR& args);
 
 
 struct CmdSetEvent2KHR
@@ -4131,6 +4828,8 @@ struct CmdSetEvent2KHR
     auto GetTuple() const { return std::tie(commandBuffer, event, pDependencyInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetEvent2KHR& args);
+
 
 struct CmdResetEvent2KHR
 {
@@ -4140,6 +4839,8 @@ struct CmdResetEvent2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, event, stageMask); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdResetEvent2KHR& args);
 
 
 struct CmdWaitEvents2KHR
@@ -4153,6 +4854,8 @@ struct CmdWaitEvents2KHR
     auto GetTuple() const { return std::tie(commandBuffer, eventCount, pEvents, pDependencyInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWaitEvents2KHR& args);
+
 
 struct CmdPipelineBarrier2KHR
 {
@@ -4162,6 +4865,8 @@ struct CmdPipelineBarrier2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pDependencyInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPipelineBarrier2KHR& args);
 
 
 struct CmdWriteTimestamp2KHR
@@ -4173,6 +4878,8 @@ struct CmdWriteTimestamp2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, stage, queryPool, query); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteTimestamp2KHR& args);
 
 
 struct QueueSubmit2KHR
@@ -4187,6 +4894,8 @@ struct QueueSubmit2KHR
     auto GetTuple() const { return std::tie(result, queue, submitCount, pSubmits, fence); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueSubmit2KHR& args);
+
 
 struct CmdBindIndexBuffer3KHR
 {
@@ -4196,6 +4905,8 @@ struct CmdBindIndexBuffer3KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindIndexBuffer3KHR& args);
 
 
 struct CmdBindVertexBuffers3KHR
@@ -4209,6 +4920,8 @@ struct CmdBindVertexBuffers3KHR
     auto GetTuple() const { return std::tie(commandBuffer, firstBinding, bindingCount, pBindingInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindVertexBuffers3KHR& args);
+
 
 struct CmdDrawIndirect2KHR
 {
@@ -4218,6 +4931,8 @@ struct CmdDrawIndirect2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndirect2KHR& args);
 
 
 struct CmdDrawIndexedIndirect2KHR
@@ -4229,6 +4944,8 @@ struct CmdDrawIndexedIndirect2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndexedIndirect2KHR& args);
+
 
 struct CmdDispatchIndirect2KHR
 {
@@ -4238,6 +4955,8 @@ struct CmdDispatchIndirect2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDispatchIndirect2KHR& args);
 
 
 struct CmdCopyMemoryKHR
@@ -4249,6 +4968,8 @@ struct CmdCopyMemoryKHR
     auto GetTuple() const { return std::tie(commandBuffer, pCopyMemoryInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyMemoryKHR& args);
+
 
 struct CmdCopyMemoryToImageKHR
 {
@@ -4259,6 +4980,8 @@ struct CmdCopyMemoryToImageKHR
     auto GetTuple() const { return std::tie(commandBuffer, pCopyMemoryInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyMemoryToImageKHR& args);
+
 
 struct CmdCopyImageToMemoryKHR
 {
@@ -4268,6 +4991,8 @@ struct CmdCopyImageToMemoryKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pCopyMemoryInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyImageToMemoryKHR& args);
 
 
 struct CmdUpdateMemoryKHR
@@ -4282,6 +5007,8 @@ struct CmdUpdateMemoryKHR
     auto GetTuple() const { return std::tie(commandBuffer, pDstRange, dstFlags, dataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdUpdateMemoryKHR& args);
+
 
 struct CmdFillMemoryKHR
 {
@@ -4293,6 +5020,8 @@ struct CmdFillMemoryKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pDstRange, dstFlags, data); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdFillMemoryKHR& args);
 
 
 struct CmdCopyQueryPoolResultsToMemoryKHR
@@ -4309,6 +5038,8 @@ struct CmdCopyQueryPoolResultsToMemoryKHR
     auto GetTuple() const { return std::tie(commandBuffer, queryPool, firstQuery, queryCount, pDstRange, dstFlags, queryResultFlags); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyQueryPoolResultsToMemoryKHR& args);
+
 
 struct CmdDrawIndirectCount2KHR
 {
@@ -4318,6 +5049,8 @@ struct CmdDrawIndirectCount2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndirectCount2KHR& args);
 
 
 struct CmdDrawIndexedIndirectCount2KHR
@@ -4329,6 +5062,8 @@ struct CmdDrawIndexedIndirectCount2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndexedIndirectCount2KHR& args);
+
 
 struct CmdBeginConditionalRendering2EXT
 {
@@ -4338,6 +5073,8 @@ struct CmdBeginConditionalRendering2EXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pConditionalRenderingBegin); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginConditionalRendering2EXT& args);
 
 
 struct CmdBindTransformFeedbackBuffers2EXT
@@ -4351,6 +5088,8 @@ struct CmdBindTransformFeedbackBuffers2EXT
     auto GetTuple() const { return std::tie(commandBuffer, firstBinding, bindingCount, pBindingInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindTransformFeedbackBuffers2EXT& args);
+
 
 struct CmdBeginTransformFeedback2EXT
 {
@@ -4363,6 +5102,8 @@ struct CmdBeginTransformFeedback2EXT
     auto GetTuple() const { return std::tie(commandBuffer, firstCounterRange, counterRangeCount, pCounterInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginTransformFeedback2EXT& args);
+
 
 struct CmdEndTransformFeedback2EXT
 {
@@ -4374,6 +5115,8 @@ struct CmdEndTransformFeedback2EXT
 
     auto GetTuple() const { return std::tie(commandBuffer, firstCounterRange, counterRangeCount, pCounterInfos); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndTransformFeedback2EXT& args);
 
 
 struct CmdDrawIndirectByteCount2EXT
@@ -4389,6 +5132,8 @@ struct CmdDrawIndirectByteCount2EXT
     auto GetTuple() const { return std::tie(commandBuffer, instanceCount, firstInstance, pCounterInfo, counterOffset, vertexStride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndirectByteCount2EXT& args);
+
 
 struct CmdDrawMeshTasksIndirect2EXT
 {
@@ -4398,6 +5143,8 @@ struct CmdDrawMeshTasksIndirect2EXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMeshTasksIndirect2EXT& args);
 
 
 struct CmdDrawMeshTasksIndirectCount2EXT
@@ -4409,6 +5156,8 @@ struct CmdDrawMeshTasksIndirectCount2EXT
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMeshTasksIndirectCount2EXT& args);
+
 
 struct CmdWriteMarkerToMemoryAMD
 {
@@ -4418,6 +5167,8 @@ struct CmdWriteMarkerToMemoryAMD
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteMarkerToMemoryAMD& args);
 
 
 struct CreateAccelerationStructure2KHR
@@ -4432,6 +5183,8 @@ struct CreateAccelerationStructure2KHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pAccelerationStructure); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateAccelerationStructure2KHR& args);
+
 
 struct CmdCopyBuffer2KHR
 {
@@ -4441,6 +5194,8 @@ struct CmdCopyBuffer2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pCopyBufferInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyBuffer2KHR& args);
 
 
 struct CmdCopyImage2KHR
@@ -4452,6 +5207,8 @@ struct CmdCopyImage2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pCopyImageInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyImage2KHR& args);
+
 
 struct CmdCopyBufferToImage2KHR
 {
@@ -4461,6 +5218,8 @@ struct CmdCopyBufferToImage2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pCopyBufferToImageInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyBufferToImage2KHR& args);
 
 
 struct CmdCopyImageToBuffer2KHR
@@ -4472,6 +5231,8 @@ struct CmdCopyImageToBuffer2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pCopyImageToBufferInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyImageToBuffer2KHR& args);
+
 
 struct CmdBlitImage2KHR
 {
@@ -4481,6 +5242,8 @@ struct CmdBlitImage2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pBlitImageInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBlitImage2KHR& args);
 
 
 struct CmdResolveImage2KHR
@@ -4492,6 +5255,8 @@ struct CmdResolveImage2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pResolveImageInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdResolveImage2KHR& args);
+
 
 struct CmdTraceRaysIndirect2KHR
 {
@@ -4500,6 +5265,8 @@ struct CmdTraceRaysIndirect2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, indirectDeviceAddress); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdTraceRaysIndirect2KHR& args);
 
 
 struct GetDeviceBufferMemoryRequirementsKHR
@@ -4512,6 +5279,8 @@ struct GetDeviceBufferMemoryRequirementsKHR
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceBufferMemoryRequirementsKHR& args);
+
 
 struct GetDeviceImageMemoryRequirementsKHR
 {
@@ -4522,6 +5291,8 @@ struct GetDeviceImageMemoryRequirementsKHR
 
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceImageMemoryRequirementsKHR& args);
 
 
 struct GetDeviceImageSparseMemoryRequirementsKHR
@@ -4535,6 +5306,8 @@ struct GetDeviceImageSparseMemoryRequirementsKHR
     auto GetTuple() const { return std::tie(device, pInfo, pSparseMemoryRequirementCount, pSparseMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceImageSparseMemoryRequirementsKHR& args);
+
 
 struct CmdBindIndexBuffer2KHR
 {
@@ -4547,6 +5320,8 @@ struct CmdBindIndexBuffer2KHR
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, size, indexType); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindIndexBuffer2KHR& args);
+
 
 struct GetRenderingAreaGranularityKHR
 {
@@ -4558,6 +5333,8 @@ struct GetRenderingAreaGranularityKHR
     auto GetTuple() const { return std::tie(device, pRenderingAreaInfo, pGranularity); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRenderingAreaGranularityKHR& args);
+
 
 struct GetDeviceImageSubresourceLayoutKHR
 {
@@ -4568,6 +5345,8 @@ struct GetDeviceImageSubresourceLayoutKHR
 
     auto GetTuple() const { return std::tie(device, pInfo, pLayout); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceImageSubresourceLayoutKHR& args);
 
 
 struct GetImageSubresourceLayout2KHR
@@ -4581,6 +5360,8 @@ struct GetImageSubresourceLayout2KHR
     auto GetTuple() const { return std::tie(device, image, pSubresource, pLayout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageSubresourceLayout2KHR& args);
+
 
 struct WaitForPresent2KHR
 {
@@ -4592,6 +5373,8 @@ struct WaitForPresent2KHR
 
     auto GetTuple() const { return std::tie(result, device, swapchain, pPresentWait2Info); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, WaitForPresent2KHR& args);
 
 
 struct CreatePipelineBinariesKHR
@@ -4606,6 +5389,8 @@ struct CreatePipelineBinariesKHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pBinaries); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreatePipelineBinariesKHR& args);
+
 
 struct DestroyPipelineBinaryKHR
 {
@@ -4616,6 +5401,8 @@ struct DestroyPipelineBinaryKHR
 
     auto GetTuple() const { return std::tie(device, pipelineBinary, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyPipelineBinaryKHR& args);
 
 
 struct GetPipelineKeyKHR
@@ -4628,6 +5415,8 @@ struct GetPipelineKeyKHR
 
     auto GetTuple() const { return std::tie(result, device, pPipelineCreateInfo, pPipelineKey); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPipelineKeyKHR& args);
 
 
 struct GetPipelineBinaryDataKHR
@@ -4643,6 +5432,8 @@ struct GetPipelineBinaryDataKHR
     auto GetTuple() const { return std::tie(result, device, pInfo, pPipelineBinaryKey, pPipelineBinaryDataSize, pPipelineBinaryData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPipelineBinaryDataKHR& args);
+
 
 struct ReleaseCapturedPipelineDataKHR
 {
@@ -4655,6 +5446,8 @@ struct ReleaseCapturedPipelineDataKHR
     auto GetTuple() const { return std::tie(result, device, pInfo, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, ReleaseCapturedPipelineDataKHR& args);
+
 
 struct ReleaseSwapchainImagesKHR
 {
@@ -4665,6 +5458,8 @@ struct ReleaseSwapchainImagesKHR
 
     auto GetTuple() const { return std::tie(result, device, pReleaseInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ReleaseSwapchainImagesKHR& args);
 
 
 struct GetPhysicalDeviceCooperativeMatrixPropertiesKHR
@@ -4678,6 +5473,8 @@ struct GetPhysicalDeviceCooperativeMatrixPropertiesKHR
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceCooperativeMatrixPropertiesKHR& args);
+
 
 struct CmdSetLineStippleKHR
 {
@@ -4687,6 +5484,8 @@ struct CmdSetLineStippleKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, lineStippleFactor, lineStipplePattern); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetLineStippleKHR& args);
 
 
 struct GetPhysicalDeviceCalibrateableTimeDomainsKHR
@@ -4699,6 +5498,8 @@ struct GetPhysicalDeviceCalibrateableTimeDomainsKHR
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pTimeDomainCount, pTimeDomains); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceCalibrateableTimeDomainsKHR& args);
 
 
 struct GetCalibratedTimestampsKHR
@@ -4714,6 +5515,8 @@ struct GetCalibratedTimestampsKHR
     auto GetTuple() const { return std::tie(result, device, timestampCount, pTimestampInfos, pTimestamps, pMaxDeviation); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetCalibratedTimestampsKHR& args);
+
 
 struct CmdBindDescriptorSets2KHR
 {
@@ -4723,6 +5526,8 @@ struct CmdBindDescriptorSets2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pBindDescriptorSetsInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindDescriptorSets2KHR& args);
 
 
 struct CmdPushConstants2KHR
@@ -4734,6 +5539,8 @@ struct CmdPushConstants2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pPushConstantsInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushConstants2KHR& args);
+
 
 struct CmdPushDescriptorSet2KHR
 {
@@ -4743,6 +5550,8 @@ struct CmdPushDescriptorSet2KHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pPushDescriptorSetInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushDescriptorSet2KHR& args);
 
 
 struct CmdSetDescriptorBufferOffsets2EXT
@@ -4754,6 +5563,8 @@ struct CmdSetDescriptorBufferOffsets2EXT
     auto GetTuple() const { return std::tie(commandBuffer, pSetDescriptorBufferOffsetsInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDescriptorBufferOffsets2EXT& args);
+
 
 struct CmdBindDescriptorBufferEmbeddedSamplers2EXT
 {
@@ -4763,6 +5574,8 @@ struct CmdBindDescriptorBufferEmbeddedSamplers2EXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pBindDescriptorBufferEmbeddedSamplersInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindDescriptorBufferEmbeddedSamplers2EXT& args);
 
 
 struct CmdCopyMemoryIndirectKHR
@@ -4774,6 +5587,8 @@ struct CmdCopyMemoryIndirectKHR
     auto GetTuple() const { return std::tie(commandBuffer, pCopyMemoryIndirectInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyMemoryIndirectKHR& args);
+
 
 struct CmdCopyMemoryToImageIndirectKHR
 {
@@ -4783,6 +5598,8 @@ struct CmdCopyMemoryToImageIndirectKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pCopyMemoryToImageIndirectInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyMemoryToImageIndirectKHR& args);
 
 
 struct GetDeviceFaultReportsKHR
@@ -4797,6 +5614,8 @@ struct GetDeviceFaultReportsKHR
     auto GetTuple() const { return std::tie(result, device, timeout, pFaultCounts, pFaultInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceFaultReportsKHR& args);
+
 
 struct GetDeviceFaultDebugInfoKHR
 {
@@ -4808,6 +5627,8 @@ struct GetDeviceFaultDebugInfoKHR
     auto GetTuple() const { return std::tie(result, device, pDebugInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceFaultDebugInfoKHR& args);
+
 
 struct CmdEndRendering2KHR
 {
@@ -4818,6 +5639,8 @@ struct CmdEndRendering2KHR
     auto GetTuple() const { return std::tie(commandBuffer, pRenderingEndInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndRendering2KHR& args);
+
 
 struct FrameBoundaryANDROID
 {
@@ -4827,6 +5650,8 @@ struct FrameBoundaryANDROID
 
     auto GetTuple() const { return std::tie(device, semaphore, image); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, FrameBoundaryANDROID& args);
 
 
 struct CreateDebugReportCallbackEXT
@@ -4841,6 +5666,8 @@ struct CreateDebugReportCallbackEXT
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pCallback); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDebugReportCallbackEXT& args);
+
 
 struct DestroyDebugReportCallbackEXT
 {
@@ -4851,6 +5678,8 @@ struct DestroyDebugReportCallbackEXT
 
     auto GetTuple() const { return std::tie(instance, callback, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDebugReportCallbackEXT& args);
 
 
 struct DebugReportMessageEXT
@@ -4868,6 +5697,8 @@ struct DebugReportMessageEXT
     auto GetTuple() const { return std::tie(instance, flags, objectType, object, location, messageCode, pLayerPrefix, pMessage); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DebugReportMessageEXT& args);
+
 
 struct DebugMarkerSetObjectTagEXT
 {
@@ -4878,6 +5709,8 @@ struct DebugMarkerSetObjectTagEXT
 
     auto GetTuple() const { return std::tie(result, device, pTagInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DebugMarkerSetObjectTagEXT& args);
 
 
 struct DebugMarkerSetObjectNameEXT
@@ -4890,6 +5723,8 @@ struct DebugMarkerSetObjectNameEXT
     auto GetTuple() const { return std::tie(result, device, pNameInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DebugMarkerSetObjectNameEXT& args);
+
 
 struct CmdDebugMarkerBeginEXT
 {
@@ -4900,6 +5735,8 @@ struct CmdDebugMarkerBeginEXT
     auto GetTuple() const { return std::tie(commandBuffer, pMarkerInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDebugMarkerBeginEXT& args);
+
 
 struct CmdDebugMarkerEndEXT
 {
@@ -4907,6 +5744,8 @@ struct CmdDebugMarkerEndEXT
 
     auto GetTuple() const { return std::tie(commandBuffer); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDebugMarkerEndEXT& args);
 
 
 struct CmdDebugMarkerInsertEXT
@@ -4917,6 +5756,8 @@ struct CmdDebugMarkerInsertEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pMarkerInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDebugMarkerInsertEXT& args);
 
 
 struct CmdBindTransformFeedbackBuffersEXT
@@ -4932,6 +5773,8 @@ struct CmdBindTransformFeedbackBuffersEXT
     auto GetTuple() const { return std::tie(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets, pSizes); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindTransformFeedbackBuffersEXT& args);
+
 
 struct CmdBeginTransformFeedbackEXT
 {
@@ -4944,6 +5787,8 @@ struct CmdBeginTransformFeedbackEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, firstCounterBuffer, counterBufferCount, pCounterBuffers, pCounterBufferOffsets); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginTransformFeedbackEXT& args);
 
 
 struct CmdEndTransformFeedbackEXT
@@ -4958,6 +5803,8 @@ struct CmdEndTransformFeedbackEXT
     auto GetTuple() const { return std::tie(commandBuffer, firstCounterBuffer, counterBufferCount, pCounterBuffers, pCounterBufferOffsets); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndTransformFeedbackEXT& args);
+
 
 struct CmdBeginQueryIndexedEXT
 {
@@ -4970,6 +5817,8 @@ struct CmdBeginQueryIndexedEXT
     auto GetTuple() const { return std::tie(commandBuffer, queryPool, query, flags, index); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginQueryIndexedEXT& args);
+
 
 struct CmdEndQueryIndexedEXT
 {
@@ -4980,6 +5829,8 @@ struct CmdEndQueryIndexedEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, queryPool, query, index); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndQueryIndexedEXT& args);
 
 
 struct CmdDrawIndirectByteCountEXT
@@ -4995,6 +5846,8 @@ struct CmdDrawIndirectByteCountEXT
     auto GetTuple() const { return std::tie(commandBuffer, instanceCount, firstInstance, counterBuffer, counterBufferOffset, counterOffset, vertexStride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndirectByteCountEXT& args);
+
 
 struct GetImageViewHandleNVX
 {
@@ -5006,6 +5859,8 @@ struct GetImageViewHandleNVX
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageViewHandleNVX& args);
+
 
 struct GetImageViewHandle64NVX
 {
@@ -5016,6 +5871,8 @@ struct GetImageViewHandle64NVX
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageViewHandle64NVX& args);
 
 
 struct GetImageViewAddressNVX
@@ -5029,6 +5886,8 @@ struct GetImageViewAddressNVX
     auto GetTuple() const { return std::tie(result, device, imageView, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageViewAddressNVX& args);
+
 
 struct GetDeviceCombinedImageSamplerIndexNVX
 {
@@ -5039,6 +5898,8 @@ struct GetDeviceCombinedImageSamplerIndexNVX
 
     auto GetTuple() const { return std::tie(result, device, imageViewIndex, samplerIndex); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceCombinedImageSamplerIndexNVX& args);
 
 
 struct CmdDrawIndirectCountAMD
@@ -5054,6 +5915,8 @@ struct CmdDrawIndirectCountAMD
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndirectCountAMD& args);
+
 
 struct CmdDrawIndexedIndirectCountAMD
 {
@@ -5067,6 +5930,8 @@ struct CmdDrawIndexedIndirectCountAMD
 
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawIndexedIndirectCountAMD& args);
 
 
 struct GetShaderInfoAMD
@@ -5083,6 +5948,8 @@ struct GetShaderInfoAMD
     auto GetTuple() const { return std::tie(result, device, pipeline, shaderStage, infoType, pInfoSize, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetShaderInfoAMD& args);
+
 
 struct CreateStreamDescriptorSurfaceGGP
 {
@@ -5095,6 +5962,8 @@ struct CreateStreamDescriptorSurfaceGGP
 
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateStreamDescriptorSurfaceGGP& args);
 
 
 struct GetPhysicalDeviceExternalImageFormatPropertiesNV
@@ -5113,6 +5982,8 @@ struct GetPhysicalDeviceExternalImageFormatPropertiesNV
     auto GetTuple() const { return std::tie(result, physicalDevice, format, type, tiling, usage, flags, externalHandleType, pExternalImageFormatProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceExternalImageFormatPropertiesNV& args);
+
 
 struct GetMemoryWin32HandleNV
 {
@@ -5125,6 +5996,8 @@ struct GetMemoryWin32HandleNV
 
     auto GetTuple() const { return std::tie(result, device, memory, handleType, pHandle); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryWin32HandleNV& args);
 
 
 struct CreateViSurfaceNN
@@ -5139,6 +6012,8 @@ struct CreateViSurfaceNN
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateViSurfaceNN& args);
+
 
 struct CmdBeginConditionalRenderingEXT
 {
@@ -5149,6 +6024,8 @@ struct CmdBeginConditionalRenderingEXT
     auto GetTuple() const { return std::tie(commandBuffer, pConditionalRenderingBegin); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginConditionalRenderingEXT& args);
+
 
 struct CmdEndConditionalRenderingEXT
 {
@@ -5156,6 +6033,8 @@ struct CmdEndConditionalRenderingEXT
 
     auto GetTuple() const { return std::tie(commandBuffer); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndConditionalRenderingEXT& args);
 
 
 struct CmdSetViewportWScalingNV
@@ -5169,6 +6048,8 @@ struct CmdSetViewportWScalingNV
     auto GetTuple() const { return std::tie(commandBuffer, firstViewport, viewportCount, pViewportWScalings); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetViewportWScalingNV& args);
+
 
 struct ReleaseDisplayEXT
 {
@@ -5178,6 +6059,8 @@ struct ReleaseDisplayEXT
 
     auto GetTuple() const { return std::tie(result, physicalDevice, display); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ReleaseDisplayEXT& args);
 
 
 struct AcquireXlibDisplayEXT
@@ -5189,6 +6072,8 @@ struct AcquireXlibDisplayEXT
 
     auto GetTuple() const { return std::tie(result, physicalDevice, dpy, display); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, AcquireXlibDisplayEXT& args);
 
 
 struct GetRandROutputDisplayEXT
@@ -5203,6 +6088,8 @@ struct GetRandROutputDisplayEXT
     auto GetTuple() const { return std::tie(result, physicalDevice, dpy, rrOutput, pDisplay); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRandROutputDisplayEXT& args);
+
 
 struct GetPhysicalDeviceSurfaceCapabilities2EXT
 {
@@ -5214,6 +6101,8 @@ struct GetPhysicalDeviceSurfaceCapabilities2EXT
 
     auto GetTuple() const { return std::tie(result, physicalDevice, surface, pSurfaceCapabilities); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSurfaceCapabilities2EXT& args);
 
 
 struct DisplayPowerControlEXT
@@ -5227,6 +6116,8 @@ struct DisplayPowerControlEXT
     auto GetTuple() const { return std::tie(result, device, display, pDisplayPowerInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DisplayPowerControlEXT& args);
+
 
 struct RegisterDeviceEventEXT
 {
@@ -5239,6 +6130,8 @@ struct RegisterDeviceEventEXT
 
     auto GetTuple() const { return std::tie(result, device, pDeviceEventInfo, pAllocator, pFence); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, RegisterDeviceEventEXT& args);
 
 
 struct RegisterDisplayEventEXT
@@ -5254,6 +6147,8 @@ struct RegisterDisplayEventEXT
     auto GetTuple() const { return std::tie(result, device, display, pDisplayEventInfo, pAllocator, pFence); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, RegisterDisplayEventEXT& args);
+
 
 struct GetSwapchainCounterEXT
 {
@@ -5267,6 +6162,8 @@ struct GetSwapchainCounterEXT
     auto GetTuple() const { return std::tie(result, device, swapchain, counter, pCounterValue); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSwapchainCounterEXT& args);
+
 
 struct GetRefreshCycleDurationGOOGLE
 {
@@ -5278,6 +6175,8 @@ struct GetRefreshCycleDurationGOOGLE
 
     auto GetTuple() const { return std::tie(result, device, swapchain, pDisplayTimingProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRefreshCycleDurationGOOGLE& args);
 
 
 struct GetPastPresentationTimingGOOGLE
@@ -5292,6 +6191,8 @@ struct GetPastPresentationTimingGOOGLE
     auto GetTuple() const { return std::tie(result, device, swapchain, pPresentationTimingCount, pPresentationTimings); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPastPresentationTimingGOOGLE& args);
+
 
 struct CmdSetDiscardRectangleEXT
 {
@@ -5304,6 +6205,8 @@ struct CmdSetDiscardRectangleEXT
     auto GetTuple() const { return std::tie(commandBuffer, firstDiscardRectangle, discardRectangleCount, pDiscardRectangles); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDiscardRectangleEXT& args);
+
 
 struct CmdSetDiscardRectangleEnableEXT
 {
@@ -5313,6 +6216,8 @@ struct CmdSetDiscardRectangleEnableEXT
     auto GetTuple() const { return std::tie(commandBuffer, discardRectangleEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDiscardRectangleEnableEXT& args);
+
 
 struct CmdSetDiscardRectangleModeEXT
 {
@@ -5321,6 +6226,8 @@ struct CmdSetDiscardRectangleModeEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, discardRectangleMode); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDiscardRectangleModeEXT& args);
 
 
 struct SetHdrMetadataEXT
@@ -5333,6 +6240,8 @@ struct SetHdrMetadataEXT
 
     auto GetTuple() const { return std::tie(device, swapchainCount, pSwapchains, pMetadata); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetHdrMetadataEXT& args);
 
 
 struct CreateIOSSurfaceMVK
@@ -5347,6 +6256,8 @@ struct CreateIOSSurfaceMVK
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateIOSSurfaceMVK& args);
+
 
 struct CreateMacOSSurfaceMVK
 {
@@ -5360,6 +6271,8 @@ struct CreateMacOSSurfaceMVK
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateMacOSSurfaceMVK& args);
+
 
 struct SetDebugUtilsObjectNameEXT
 {
@@ -5370,6 +6283,8 @@ struct SetDebugUtilsObjectNameEXT
 
     auto GetTuple() const { return std::tie(result, device, pNameInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetDebugUtilsObjectNameEXT& args);
 
 
 struct SetDebugUtilsObjectTagEXT
@@ -5382,6 +6297,8 @@ struct SetDebugUtilsObjectTagEXT
     auto GetTuple() const { return std::tie(result, device, pTagInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetDebugUtilsObjectTagEXT& args);
+
 
 struct QueueBeginDebugUtilsLabelEXT
 {
@@ -5392,6 +6309,8 @@ struct QueueBeginDebugUtilsLabelEXT
     auto GetTuple() const { return std::tie(queue, pLabelInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueBeginDebugUtilsLabelEXT& args);
+
 
 struct QueueEndDebugUtilsLabelEXT
 {
@@ -5399,6 +6318,8 @@ struct QueueEndDebugUtilsLabelEXT
 
     auto GetTuple() const { return std::tie(queue); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueEndDebugUtilsLabelEXT& args);
 
 
 struct QueueInsertDebugUtilsLabelEXT
@@ -5410,6 +6331,8 @@ struct QueueInsertDebugUtilsLabelEXT
     auto GetTuple() const { return std::tie(queue, pLabelInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueInsertDebugUtilsLabelEXT& args);
+
 
 struct CmdBeginDebugUtilsLabelEXT
 {
@@ -5420,6 +6343,8 @@ struct CmdBeginDebugUtilsLabelEXT
     auto GetTuple() const { return std::tie(commandBuffer, pLabelInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginDebugUtilsLabelEXT& args);
+
 
 struct CmdEndDebugUtilsLabelEXT
 {
@@ -5427,6 +6352,8 @@ struct CmdEndDebugUtilsLabelEXT
 
     auto GetTuple() const { return std::tie(commandBuffer); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndDebugUtilsLabelEXT& args);
 
 
 struct CmdInsertDebugUtilsLabelEXT
@@ -5437,6 +6364,8 @@ struct CmdInsertDebugUtilsLabelEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pLabelInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdInsertDebugUtilsLabelEXT& args);
 
 
 struct CreateDebugUtilsMessengerEXT
@@ -5451,6 +6380,8 @@ struct CreateDebugUtilsMessengerEXT
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pMessenger); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDebugUtilsMessengerEXT& args);
+
 
 struct DestroyDebugUtilsMessengerEXT
 {
@@ -5461,6 +6392,8 @@ struct DestroyDebugUtilsMessengerEXT
 
     auto GetTuple() const { return std::tie(instance, messenger, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDebugUtilsMessengerEXT& args);
 
 
 struct SubmitDebugUtilsMessageEXT
@@ -5474,6 +6407,8 @@ struct SubmitDebugUtilsMessageEXT
     auto GetTuple() const { return std::tie(instance, messageSeverity, messageTypes, pCallbackData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, SubmitDebugUtilsMessageEXT& args);
+
 
 struct GetAndroidHardwareBufferPropertiesANDROID
 {
@@ -5486,6 +6421,8 @@ struct GetAndroidHardwareBufferPropertiesANDROID
     auto GetTuple() const { return std::tie(result, device, buffer, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetAndroidHardwareBufferPropertiesANDROID& args);
+
 
 struct GetMemoryAndroidHardwareBufferANDROID
 {
@@ -5497,6 +6434,8 @@ struct GetMemoryAndroidHardwareBufferANDROID
 
     auto GetTuple() const { return std::tie(result, device, pInfo, pBuffer); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryAndroidHardwareBufferANDROID& args);
 
 
 struct CreateGpaSessionAMD
@@ -5511,6 +6450,8 @@ struct CreateGpaSessionAMD
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pGpaSession); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateGpaSessionAMD& args);
+
 
 struct DestroyGpaSessionAMD
 {
@@ -5521,6 +6462,8 @@ struct DestroyGpaSessionAMD
 
     auto GetTuple() const { return std::tie(device, gpaSession, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyGpaSessionAMD& args);
 
 
 struct SetGpaDeviceClockModeAMD
@@ -5533,6 +6476,8 @@ struct SetGpaDeviceClockModeAMD
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetGpaDeviceClockModeAMD& args);
+
 
 struct GetGpaDeviceClockInfoAMD
 {
@@ -5544,6 +6489,8 @@ struct GetGpaDeviceClockInfoAMD
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetGpaDeviceClockInfoAMD& args);
+
 
 struct CmdBeginGpaSessionAMD
 {
@@ -5554,6 +6501,8 @@ struct CmdBeginGpaSessionAMD
     auto GetTuple() const { return std::tie(result, commandBuffer, gpaSession); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginGpaSessionAMD& args);
+
 
 struct CmdEndGpaSessionAMD
 {
@@ -5563,6 +6512,8 @@ struct CmdEndGpaSessionAMD
 
     auto GetTuple() const { return std::tie(result, commandBuffer, gpaSession); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndGpaSessionAMD& args);
 
 
 struct CmdBeginGpaSampleAMD
@@ -5577,6 +6528,8 @@ struct CmdBeginGpaSampleAMD
     auto GetTuple() const { return std::tie(result, commandBuffer, gpaSession, pGpaSampleBeginInfo, pSampleID); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginGpaSampleAMD& args);
+
 
 struct CmdEndGpaSampleAMD
 {
@@ -5587,6 +6540,8 @@ struct CmdEndGpaSampleAMD
     auto GetTuple() const { return std::tie(commandBuffer, gpaSession, sampleID); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndGpaSampleAMD& args);
+
 
 struct GetGpaSessionStatusAMD
 {
@@ -5596,6 +6551,8 @@ struct GetGpaSessionStatusAMD
 
     auto GetTuple() const { return std::tie(result, device, gpaSession); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetGpaSessionStatusAMD& args);
 
 
 struct GetGpaSessionResultsAMD
@@ -5611,6 +6568,8 @@ struct GetGpaSessionResultsAMD
     auto GetTuple() const { return std::tie(result, device, gpaSession, sampleID, pSizeInBytes, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetGpaSessionResultsAMD& args);
+
 
 struct ResetGpaSessionAMD
 {
@@ -5621,6 +6580,8 @@ struct ResetGpaSessionAMD
     auto GetTuple() const { return std::tie(result, device, gpaSession); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, ResetGpaSessionAMD& args);
+
 
 struct CmdCopyGpaSessionResultsAMD
 {
@@ -5629,6 +6590,8 @@ struct CmdCopyGpaSessionResultsAMD
 
     auto GetTuple() const { return std::tie(commandBuffer, gpaSession); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyGpaSessionResultsAMD& args);
 
 
 struct WriteSamplerDescriptorsEXT
@@ -5643,6 +6606,8 @@ struct WriteSamplerDescriptorsEXT
     auto GetTuple() const { return std::tie(result, device, samplerCount, pSamplers, pDescriptors); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, WriteSamplerDescriptorsEXT& args);
+
 
 struct WriteResourceDescriptorsEXT
 {
@@ -5656,6 +6621,8 @@ struct WriteResourceDescriptorsEXT
     auto GetTuple() const { return std::tie(result, device, resourceCount, pResources, pDescriptors); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, WriteResourceDescriptorsEXT& args);
+
 
 struct CmdBindSamplerHeapEXT
 {
@@ -5665,6 +6632,8 @@ struct CmdBindSamplerHeapEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pBindInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindSamplerHeapEXT& args);
 
 
 struct CmdBindResourceHeapEXT
@@ -5676,6 +6645,8 @@ struct CmdBindResourceHeapEXT
     auto GetTuple() const { return std::tie(commandBuffer, pBindInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindResourceHeapEXT& args);
+
 
 struct CmdPushDataEXT
 {
@@ -5686,6 +6657,8 @@ struct CmdPushDataEXT
     auto GetTuple() const { return std::tie(commandBuffer, pPushDataInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushDataEXT& args);
+
 
 struct GetPhysicalDeviceDescriptorSizeEXT
 {
@@ -5695,6 +6668,8 @@ struct GetPhysicalDeviceDescriptorSizeEXT
 
     auto GetTuple() const { return std::tie(result, physicalDevice, descriptorType); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceDescriptorSizeEXT& args);
 
 
 struct RegisterCustomBorderColorEXT
@@ -5709,6 +6684,8 @@ struct RegisterCustomBorderColorEXT
     auto GetTuple() const { return std::tie(result, device, pBorderColor, requestIndex, pIndex); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, RegisterCustomBorderColorEXT& args);
+
 
 struct UnregisterCustomBorderColorEXT
 {
@@ -5717,6 +6694,8 @@ struct UnregisterCustomBorderColorEXT
 
     auto GetTuple() const { return std::tie(device, index); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, UnregisterCustomBorderColorEXT& args);
 
 
 struct CmdSetSampleLocationsEXT
@@ -5727,6 +6706,8 @@ struct CmdSetSampleLocationsEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pSampleLocationsInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetSampleLocationsEXT& args);
 
 
 struct GetPhysicalDeviceMultisamplePropertiesEXT
@@ -5739,6 +6720,8 @@ struct GetPhysicalDeviceMultisamplePropertiesEXT
     auto GetTuple() const { return std::tie(physicalDevice, samples, pMultisampleProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceMultisamplePropertiesEXT& args);
+
 
 struct GetImageDrmFormatModifierPropertiesEXT
 {
@@ -5750,6 +6733,8 @@ struct GetImageDrmFormatModifierPropertiesEXT
 
     auto GetTuple() const { return std::tie(result, device, image, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageDrmFormatModifierPropertiesEXT& args);
 
 
 struct CreateValidationCacheEXT
@@ -5764,6 +6749,8 @@ struct CreateValidationCacheEXT
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pValidationCache); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateValidationCacheEXT& args);
+
 
 struct DestroyValidationCacheEXT
 {
@@ -5774,6 +6761,8 @@ struct DestroyValidationCacheEXT
 
     auto GetTuple() const { return std::tie(device, validationCache, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyValidationCacheEXT& args);
 
 
 struct MergeValidationCachesEXT
@@ -5788,6 +6777,8 @@ struct MergeValidationCachesEXT
     auto GetTuple() const { return std::tie(result, device, dstCache, srcCacheCount, pSrcCaches); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, MergeValidationCachesEXT& args);
+
 
 struct GetValidationCacheDataEXT
 {
@@ -5801,6 +6792,8 @@ struct GetValidationCacheDataEXT
     auto GetTuple() const { return std::tie(result, device, validationCache, pDataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetValidationCacheDataEXT& args);
+
 
 struct CmdBindShadingRateImageNV
 {
@@ -5810,6 +6803,8 @@ struct CmdBindShadingRateImageNV
 
     auto GetTuple() const { return std::tie(commandBuffer, imageView, imageLayout); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindShadingRateImageNV& args);
 
 
 struct CmdSetViewportShadingRatePaletteNV
@@ -5823,6 +6818,8 @@ struct CmdSetViewportShadingRatePaletteNV
     auto GetTuple() const { return std::tie(commandBuffer, firstViewport, viewportCount, pShadingRatePalettes); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetViewportShadingRatePaletteNV& args);
+
 
 struct CmdSetCoarseSampleOrderNV
 {
@@ -5834,6 +6831,8 @@ struct CmdSetCoarseSampleOrderNV
 
     auto GetTuple() const { return std::tie(commandBuffer, sampleOrderType, customSampleOrderCount, pCustomSampleOrders); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCoarseSampleOrderNV& args);
 
 
 struct CreateAccelerationStructureNV
@@ -5848,6 +6847,8 @@ struct CreateAccelerationStructureNV
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pAccelerationStructure); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateAccelerationStructureNV& args);
+
 
 struct DestroyAccelerationStructureNV
 {
@@ -5858,6 +6859,8 @@ struct DestroyAccelerationStructureNV
 
     auto GetTuple() const { return std::tie(device, accelerationStructure, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyAccelerationStructureNV& args);
 
 
 struct GetAccelerationStructureMemoryRequirementsNV
@@ -5870,6 +6873,8 @@ struct GetAccelerationStructureMemoryRequirementsNV
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetAccelerationStructureMemoryRequirementsNV& args);
+
 
 struct BindAccelerationStructureMemoryNV
 {
@@ -5881,6 +6886,8 @@ struct BindAccelerationStructureMemoryNV
 
     auto GetTuple() const { return std::tie(result, device, bindInfoCount, pBindInfos); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindAccelerationStructureMemoryNV& args);
 
 
 struct CmdBuildAccelerationStructureNV
@@ -5899,6 +6906,8 @@ struct CmdBuildAccelerationStructureNV
     auto GetTuple() const { return std::tie(commandBuffer, pInfo, instanceData, instanceOffset, update, dst, src, scratch, scratchOffset); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBuildAccelerationStructureNV& args);
+
 
 struct CmdCopyAccelerationStructureNV
 {
@@ -5909,6 +6918,8 @@ struct CmdCopyAccelerationStructureNV
 
     auto GetTuple() const { return std::tie(commandBuffer, dst, src, mode); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyAccelerationStructureNV& args);
 
 
 struct CmdTraceRaysNV
@@ -5932,6 +6943,8 @@ struct CmdTraceRaysNV
     auto GetTuple() const { return std::tie(commandBuffer, raygenShaderBindingTableBuffer, raygenShaderBindingOffset, missShaderBindingTableBuffer, missShaderBindingOffset, missShaderBindingStride, hitShaderBindingTableBuffer, hitShaderBindingOffset, hitShaderBindingStride, callableShaderBindingTableBuffer, callableShaderBindingOffset, callableShaderBindingStride, width, height, depth); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdTraceRaysNV& args);
+
 
 struct CreateRayTracingPipelinesNV
 {
@@ -5946,6 +6959,8 @@ struct CreateRayTracingPipelinesNV
 
     auto GetTuple() const { return std::tie(result, device, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateRayTracingPipelinesNV& args);
 
 
 struct GetRayTracingShaderGroupHandlesKHR
@@ -5962,6 +6977,8 @@ struct GetRayTracingShaderGroupHandlesKHR
     auto GetTuple() const { return std::tie(result, device, pipeline, firstGroup, groupCount, dataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRayTracingShaderGroupHandlesKHR& args);
+
 
 struct GetRayTracingShaderGroupHandlesNV
 {
@@ -5977,6 +6994,8 @@ struct GetRayTracingShaderGroupHandlesNV
     auto GetTuple() const { return std::tie(result, device, pipeline, firstGroup, groupCount, dataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRayTracingShaderGroupHandlesNV& args);
+
 
 struct GetAccelerationStructureHandleNV
 {
@@ -5989,6 +7008,8 @@ struct GetAccelerationStructureHandleNV
 
     auto GetTuple() const { return std::tie(result, device, accelerationStructure, dataSize, pData); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetAccelerationStructureHandleNV& args);
 
 
 struct CmdWriteAccelerationStructuresPropertiesNV
@@ -6004,6 +7025,8 @@ struct CmdWriteAccelerationStructuresPropertiesNV
     auto GetTuple() const { return std::tie(commandBuffer, accelerationStructureCount, pAccelerationStructures, queryType, queryPool, firstQuery); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteAccelerationStructuresPropertiesNV& args);
+
 
 struct CompileDeferredNV
 {
@@ -6014,6 +7037,8 @@ struct CompileDeferredNV
 
     auto GetTuple() const { return std::tie(result, device, pipeline, shader); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CompileDeferredNV& args);
 
 
 struct GetMemoryHostPointerPropertiesEXT
@@ -6028,6 +7053,8 @@ struct GetMemoryHostPointerPropertiesEXT
     auto GetTuple() const { return std::tie(result, device, handleType, pHostPointer, pMemoryHostPointerProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryHostPointerPropertiesEXT& args);
+
 
 struct CmdWriteBufferMarkerAMD
 {
@@ -6039,6 +7066,8 @@ struct CmdWriteBufferMarkerAMD
 
     auto GetTuple() const { return std::tie(commandBuffer, pipelineStage, dstBuffer, dstOffset, marker); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteBufferMarkerAMD& args);
 
 
 struct CmdWriteBufferMarker2AMD
@@ -6052,6 +7081,8 @@ struct CmdWriteBufferMarker2AMD
     auto GetTuple() const { return std::tie(commandBuffer, stage, dstBuffer, dstOffset, marker); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteBufferMarker2AMD& args);
+
 
 struct GetPhysicalDeviceCalibrateableTimeDomainsEXT
 {
@@ -6063,6 +7094,8 @@ struct GetPhysicalDeviceCalibrateableTimeDomainsEXT
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pTimeDomainCount, pTimeDomains); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceCalibrateableTimeDomainsEXT& args);
 
 
 struct GetCalibratedTimestampsEXT
@@ -6078,6 +7111,8 @@ struct GetCalibratedTimestampsEXT
     auto GetTuple() const { return std::tie(result, device, timestampCount, pTimestampInfos, pTimestamps, pMaxDeviation); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetCalibratedTimestampsEXT& args);
+
 
 struct CmdDrawMeshTasksNV
 {
@@ -6087,6 +7122,8 @@ struct CmdDrawMeshTasksNV
 
     auto GetTuple() const { return std::tie(commandBuffer, taskCount, firstTask); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMeshTasksNV& args);
 
 
 struct CmdDrawMeshTasksIndirectNV
@@ -6099,6 +7136,8 @@ struct CmdDrawMeshTasksIndirectNV
 
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, drawCount, stride); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMeshTasksIndirectNV& args);
 
 
 struct CmdDrawMeshTasksIndirectCountNV
@@ -6114,6 +7153,8 @@ struct CmdDrawMeshTasksIndirectCountNV
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMeshTasksIndirectCountNV& args);
+
 
 struct CmdSetExclusiveScissorEnableNV
 {
@@ -6125,6 +7166,8 @@ struct CmdSetExclusiveScissorEnableNV
 
     auto GetTuple() const { return std::tie(commandBuffer, firstExclusiveScissor, exclusiveScissorCount, pExclusiveScissorEnables); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetExclusiveScissorEnableNV& args);
 
 
 struct CmdSetExclusiveScissorNV
@@ -6138,6 +7181,8 @@ struct CmdSetExclusiveScissorNV
     auto GetTuple() const { return std::tie(commandBuffer, firstExclusiveScissor, exclusiveScissorCount, pExclusiveScissors); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetExclusiveScissorNV& args);
+
 
 struct CmdSetCheckpointNV
 {
@@ -6146,6 +7191,8 @@ struct CmdSetCheckpointNV
 
     auto GetTuple() const { return std::tie(commandBuffer, pCheckpointMarker); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCheckpointNV& args);
 
 
 struct GetQueueCheckpointDataNV
@@ -6158,6 +7205,8 @@ struct GetQueueCheckpointDataNV
     auto GetTuple() const { return std::tie(queue, pCheckpointDataCount, pCheckpointData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetQueueCheckpointDataNV& args);
+
 
 struct GetQueueCheckpointData2NV
 {
@@ -6169,6 +7218,8 @@ struct GetQueueCheckpointData2NV
     auto GetTuple() const { return std::tie(queue, pCheckpointDataCount, pCheckpointData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetQueueCheckpointData2NV& args);
+
 
 struct SetSwapchainPresentTimingQueueSizeEXT
 {
@@ -6179,6 +7230,8 @@ struct SetSwapchainPresentTimingQueueSizeEXT
 
     auto GetTuple() const { return std::tie(result, device, swapchain, size); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetSwapchainPresentTimingQueueSizeEXT& args);
 
 
 struct GetSwapchainTimingPropertiesEXT
@@ -6193,6 +7246,8 @@ struct GetSwapchainTimingPropertiesEXT
     auto GetTuple() const { return std::tie(result, device, swapchain, pSwapchainTimingProperties, pSwapchainTimingPropertiesCounter); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSwapchainTimingPropertiesEXT& args);
+
 
 struct GetSwapchainTimeDomainPropertiesEXT
 {
@@ -6206,6 +7261,8 @@ struct GetSwapchainTimeDomainPropertiesEXT
     auto GetTuple() const { return std::tie(result, device, swapchain, pSwapchainTimeDomainProperties, pTimeDomainsCounter); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSwapchainTimeDomainPropertiesEXT& args);
+
 
 struct GetPastPresentationTimingEXT
 {
@@ -6218,6 +7275,8 @@ struct GetPastPresentationTimingEXT
     auto GetTuple() const { return std::tie(result, device, pPastPresentationTimingInfo, pPastPresentationTimingProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPastPresentationTimingEXT& args);
+
 
 struct InitializePerformanceApiINTEL
 {
@@ -6229,6 +7288,8 @@ struct InitializePerformanceApiINTEL
     auto GetTuple() const { return std::tie(result, device, pInitializeInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, InitializePerformanceApiINTEL& args);
+
 
 struct UninitializePerformanceApiINTEL
 {
@@ -6236,6 +7297,8 @@ struct UninitializePerformanceApiINTEL
 
     auto GetTuple() const { return std::tie(device); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, UninitializePerformanceApiINTEL& args);
 
 
 struct CmdSetPerformanceMarkerINTEL
@@ -6248,6 +7311,8 @@ struct CmdSetPerformanceMarkerINTEL
     auto GetTuple() const { return std::tie(result, commandBuffer, pMarkerInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPerformanceMarkerINTEL& args);
+
 
 struct CmdSetPerformanceStreamMarkerINTEL
 {
@@ -6259,6 +7324,8 @@ struct CmdSetPerformanceStreamMarkerINTEL
     auto GetTuple() const { return std::tie(result, commandBuffer, pMarkerInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPerformanceStreamMarkerINTEL& args);
+
 
 struct CmdSetPerformanceOverrideINTEL
 {
@@ -6269,6 +7336,8 @@ struct CmdSetPerformanceOverrideINTEL
 
     auto GetTuple() const { return std::tie(result, commandBuffer, pOverrideInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPerformanceOverrideINTEL& args);
 
 
 struct AcquirePerformanceConfigurationINTEL
@@ -6282,6 +7351,8 @@ struct AcquirePerformanceConfigurationINTEL
     auto GetTuple() const { return std::tie(result, device, pAcquireInfo, pConfiguration); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, AcquirePerformanceConfigurationINTEL& args);
+
 
 struct ReleasePerformanceConfigurationINTEL
 {
@@ -6292,6 +7363,8 @@ struct ReleasePerformanceConfigurationINTEL
     auto GetTuple() const { return std::tie(result, device, configuration); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, ReleasePerformanceConfigurationINTEL& args);
+
 
 struct QueueSetPerformanceConfigurationINTEL
 {
@@ -6301,6 +7374,8 @@ struct QueueSetPerformanceConfigurationINTEL
 
     auto GetTuple() const { return std::tie(result, queue, configuration); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueSetPerformanceConfigurationINTEL& args);
 
 
 struct GetPerformanceParameterINTEL
@@ -6314,6 +7389,8 @@ struct GetPerformanceParameterINTEL
     auto GetTuple() const { return std::tie(result, device, parameter, pValue); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPerformanceParameterINTEL& args);
+
 
 struct SetLocalDimmingAMD
 {
@@ -6323,6 +7400,8 @@ struct SetLocalDimmingAMD
 
     auto GetTuple() const { return std::tie(device, swapChain, localDimmingEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetLocalDimmingAMD& args);
 
 
 struct CreateImagePipeSurfaceFUCHSIA
@@ -6337,6 +7416,8 @@ struct CreateImagePipeSurfaceFUCHSIA
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateImagePipeSurfaceFUCHSIA& args);
+
 
 struct CreateMetalSurfaceEXT
 {
@@ -6350,6 +7431,8 @@ struct CreateMetalSurfaceEXT
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateMetalSurfaceEXT& args);
+
 
 struct GetBufferDeviceAddressEXT
 {
@@ -6360,6 +7443,8 @@ struct GetBufferDeviceAddressEXT
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetBufferDeviceAddressEXT& args);
 
 
 struct GetPhysicalDeviceToolPropertiesEXT
@@ -6373,6 +7458,8 @@ struct GetPhysicalDeviceToolPropertiesEXT
     auto GetTuple() const { return std::tie(result, physicalDevice, pToolCount, pToolProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceToolPropertiesEXT& args);
+
 
 struct GetPhysicalDeviceCooperativeMatrixPropertiesNV
 {
@@ -6385,6 +7472,8 @@ struct GetPhysicalDeviceCooperativeMatrixPropertiesNV
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceCooperativeMatrixPropertiesNV& args);
+
 
 struct GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV
 {
@@ -6396,6 +7485,8 @@ struct GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV
 
     auto GetTuple() const { return std::tie(result, physicalDevice, pCombinationCount, pCombinations); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV& args);
 
 
 struct GetPhysicalDeviceSurfacePresentModes2EXT
@@ -6410,6 +7501,8 @@ struct GetPhysicalDeviceSurfacePresentModes2EXT
     auto GetTuple() const { return std::tie(result, physicalDevice, pSurfaceInfo, pPresentModeCount, pPresentModes); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceSurfacePresentModes2EXT& args);
+
 
 struct AcquireFullScreenExclusiveModeEXT
 {
@@ -6420,6 +7513,8 @@ struct AcquireFullScreenExclusiveModeEXT
     auto GetTuple() const { return std::tie(result, device, swapchain); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, AcquireFullScreenExclusiveModeEXT& args);
+
 
 struct ReleaseFullScreenExclusiveModeEXT
 {
@@ -6429,6 +7524,8 @@ struct ReleaseFullScreenExclusiveModeEXT
 
     auto GetTuple() const { return std::tie(result, device, swapchain); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ReleaseFullScreenExclusiveModeEXT& args);
 
 
 struct GetDeviceGroupSurfacePresentModes2EXT
@@ -6441,6 +7538,8 @@ struct GetDeviceGroupSurfacePresentModes2EXT
 
     auto GetTuple() const { return std::tie(result, device, pSurfaceInfo, pModes); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceGroupSurfacePresentModes2EXT& args);
 
 
 struct CreateHeadlessSurfaceEXT
@@ -6455,6 +7554,8 @@ struct CreateHeadlessSurfaceEXT
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateHeadlessSurfaceEXT& args);
+
 
 struct CmdSetLineStippleEXT
 {
@@ -6464,6 +7565,8 @@ struct CmdSetLineStippleEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, lineStippleFactor, lineStipplePattern); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetLineStippleEXT& args);
 
 
 struct ResetQueryPoolEXT
@@ -6476,6 +7579,8 @@ struct ResetQueryPoolEXT
     auto GetTuple() const { return std::tie(device, queryPool, firstQuery, queryCount); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, ResetQueryPoolEXT& args);
+
 
 struct CmdSetCullModeEXT
 {
@@ -6484,6 +7589,8 @@ struct CmdSetCullModeEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, cullMode); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCullModeEXT& args);
 
 
 struct CmdSetFrontFaceEXT
@@ -6494,6 +7601,8 @@ struct CmdSetFrontFaceEXT
     auto GetTuple() const { return std::tie(commandBuffer, frontFace); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetFrontFaceEXT& args);
+
 
 struct CmdSetPrimitiveTopologyEXT
 {
@@ -6502,6 +7611,8 @@ struct CmdSetPrimitiveTopologyEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, primitiveTopology); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPrimitiveTopologyEXT& args);
 
 
 struct CmdSetViewportWithCountEXT
@@ -6514,6 +7625,8 @@ struct CmdSetViewportWithCountEXT
     auto GetTuple() const { return std::tie(commandBuffer, viewportCount, pViewports); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetViewportWithCountEXT& args);
+
 
 struct CmdSetScissorWithCountEXT
 {
@@ -6524,6 +7637,8 @@ struct CmdSetScissorWithCountEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, scissorCount, pScissors); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetScissorWithCountEXT& args);
 
 
 struct CmdBindVertexBuffers2EXT
@@ -6540,6 +7655,8 @@ struct CmdBindVertexBuffers2EXT
     auto GetTuple() const { return std::tie(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets, pSizes, pStrides); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindVertexBuffers2EXT& args);
+
 
 struct CmdSetDepthTestEnableEXT
 {
@@ -6548,6 +7665,8 @@ struct CmdSetDepthTestEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, depthTestEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthTestEnableEXT& args);
 
 
 struct CmdSetDepthWriteEnableEXT
@@ -6558,6 +7677,8 @@ struct CmdSetDepthWriteEnableEXT
     auto GetTuple() const { return std::tie(commandBuffer, depthWriteEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthWriteEnableEXT& args);
+
 
 struct CmdSetDepthCompareOpEXT
 {
@@ -6566,6 +7687,8 @@ struct CmdSetDepthCompareOpEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, depthCompareOp); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthCompareOpEXT& args);
 
 
 struct CmdSetDepthBoundsTestEnableEXT
@@ -6576,6 +7699,8 @@ struct CmdSetDepthBoundsTestEnableEXT
     auto GetTuple() const { return std::tie(commandBuffer, depthBoundsTestEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthBoundsTestEnableEXT& args);
+
 
 struct CmdSetStencilTestEnableEXT
 {
@@ -6584,6 +7709,8 @@ struct CmdSetStencilTestEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, stencilTestEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetStencilTestEnableEXT& args);
 
 
 struct CmdSetStencilOpEXT
@@ -6598,6 +7725,8 @@ struct CmdSetStencilOpEXT
     auto GetTuple() const { return std::tie(commandBuffer, faceMask, failOp, passOp, depthFailOp, compareOp); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetStencilOpEXT& args);
+
 
 struct CopyMemoryToImageEXT
 {
@@ -6608,6 +7737,8 @@ struct CopyMemoryToImageEXT
 
     auto GetTuple() const { return std::tie(result, device, pCopyMemoryToImageInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyMemoryToImageEXT& args);
 
 
 struct CopyImageToMemoryEXT
@@ -6620,6 +7751,8 @@ struct CopyImageToMemoryEXT
     auto GetTuple() const { return std::tie(result, device, pCopyImageToMemoryInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyImageToMemoryEXT& args);
+
 
 struct CopyImageToImageEXT
 {
@@ -6630,6 +7763,8 @@ struct CopyImageToImageEXT
 
     auto GetTuple() const { return std::tie(result, device, pCopyImageToImageInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyImageToImageEXT& args);
 
 
 struct TransitionImageLayoutEXT
@@ -6643,6 +7778,8 @@ struct TransitionImageLayoutEXT
     auto GetTuple() const { return std::tie(result, device, transitionCount, pTransitions); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, TransitionImageLayoutEXT& args);
+
 
 struct GetImageSubresourceLayout2EXT
 {
@@ -6655,6 +7792,8 @@ struct GetImageSubresourceLayout2EXT
     auto GetTuple() const { return std::tie(device, image, pSubresource, pLayout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetImageSubresourceLayout2EXT& args);
+
 
 struct ReleaseSwapchainImagesEXT
 {
@@ -6665,6 +7804,8 @@ struct ReleaseSwapchainImagesEXT
 
     auto GetTuple() const { return std::tie(result, device, pReleaseInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ReleaseSwapchainImagesEXT& args);
 
 
 struct GetGeneratedCommandsMemoryRequirementsNV
@@ -6677,6 +7818,8 @@ struct GetGeneratedCommandsMemoryRequirementsNV
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetGeneratedCommandsMemoryRequirementsNV& args);
+
 
 struct CmdPreprocessGeneratedCommandsNV
 {
@@ -6686,6 +7829,8 @@ struct CmdPreprocessGeneratedCommandsNV
 
     auto GetTuple() const { return std::tie(commandBuffer, pGeneratedCommandsInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPreprocessGeneratedCommandsNV& args);
 
 
 struct CmdExecuteGeneratedCommandsNV
@@ -6698,6 +7843,8 @@ struct CmdExecuteGeneratedCommandsNV
     auto GetTuple() const { return std::tie(commandBuffer, isPreprocessed, pGeneratedCommandsInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdExecuteGeneratedCommandsNV& args);
+
 
 struct CmdBindPipelineShaderGroupNV
 {
@@ -6708,6 +7855,8 @@ struct CmdBindPipelineShaderGroupNV
 
     auto GetTuple() const { return std::tie(commandBuffer, pipelineBindPoint, pipeline, groupIndex); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindPipelineShaderGroupNV& args);
 
 
 struct CreateIndirectCommandsLayoutNV
@@ -6722,6 +7871,8 @@ struct CreateIndirectCommandsLayoutNV
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pIndirectCommandsLayout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateIndirectCommandsLayoutNV& args);
+
 
 struct DestroyIndirectCommandsLayoutNV
 {
@@ -6733,6 +7884,8 @@ struct DestroyIndirectCommandsLayoutNV
     auto GetTuple() const { return std::tie(device, indirectCommandsLayout, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyIndirectCommandsLayoutNV& args);
+
 
 struct CmdSetDepthBias2EXT
 {
@@ -6742,6 +7895,8 @@ struct CmdSetDepthBias2EXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pDepthBiasInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthBias2EXT& args);
 
 
 struct AcquireDrmDisplayEXT
@@ -6753,6 +7908,8 @@ struct AcquireDrmDisplayEXT
 
     auto GetTuple() const { return std::tie(result, physicalDevice, drmFd, display); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, AcquireDrmDisplayEXT& args);
 
 
 struct GetDrmDisplayEXT
@@ -6767,6 +7924,8 @@ struct GetDrmDisplayEXT
     auto GetTuple() const { return std::tie(result, physicalDevice, drmFd, connectorId, display); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDrmDisplayEXT& args);
+
 
 struct CreatePrivateDataSlotEXT
 {
@@ -6780,6 +7939,8 @@ struct CreatePrivateDataSlotEXT
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pPrivateDataSlot); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreatePrivateDataSlotEXT& args);
+
 
 struct DestroyPrivateDataSlotEXT
 {
@@ -6790,6 +7951,8 @@ struct DestroyPrivateDataSlotEXT
 
     auto GetTuple() const { return std::tie(device, privateDataSlot, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyPrivateDataSlotEXT& args);
 
 
 struct SetPrivateDataEXT
@@ -6804,6 +7967,8 @@ struct SetPrivateDataEXT
     auto GetTuple() const { return std::tie(result, device, objectType, objectHandle, privateDataSlot, data); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetPrivateDataEXT& args);
+
 
 struct GetPrivateDataEXT
 {
@@ -6817,6 +7982,8 @@ struct GetPrivateDataEXT
     auto GetTuple() const { return std::tie(device, objectType, objectHandle, privateDataSlot, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPrivateDataEXT& args);
+
 
 struct QueueSetPerfHintQCOM
 {
@@ -6828,6 +7995,8 @@ struct QueueSetPerfHintQCOM
     auto GetTuple() const { return std::tie(result, queue, pPerfHintInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueSetPerfHintQCOM& args);
+
 
 struct CmdDispatchTileQCOM
 {
@@ -6837,6 +8006,8 @@ struct CmdDispatchTileQCOM
 
     auto GetTuple() const { return std::tie(commandBuffer, pDispatchTileInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDispatchTileQCOM& args);
 
 
 struct CmdBeginPerTileExecutionQCOM
@@ -6848,6 +8019,8 @@ struct CmdBeginPerTileExecutionQCOM
     auto GetTuple() const { return std::tie(commandBuffer, pPerTileBeginInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginPerTileExecutionQCOM& args);
+
 
 struct CmdEndPerTileExecutionQCOM
 {
@@ -6857,6 +8030,8 @@ struct CmdEndPerTileExecutionQCOM
 
     auto GetTuple() const { return std::tie(commandBuffer, pPerTileEndInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndPerTileExecutionQCOM& args);
 
 
 struct GetDescriptorSetLayoutSizeEXT
@@ -6868,6 +8043,8 @@ struct GetDescriptorSetLayoutSizeEXT
 
     auto GetTuple() const { return std::tie(device, layout, pLayoutSizeInBytes); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDescriptorSetLayoutSizeEXT& args);
 
 
 struct GetDescriptorSetLayoutBindingOffsetEXT
@@ -6881,6 +8058,8 @@ struct GetDescriptorSetLayoutBindingOffsetEXT
     auto GetTuple() const { return std::tie(device, layout, binding, pOffset); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDescriptorSetLayoutBindingOffsetEXT& args);
+
 
 struct GetDescriptorEXT
 {
@@ -6893,6 +8072,8 @@ struct GetDescriptorEXT
     auto GetTuple() const { return std::tie(device, pDescriptorInfo, dataSize, pDescriptor); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDescriptorEXT& args);
+
 
 struct CmdBindDescriptorBuffersEXT
 {
@@ -6903,6 +8084,8 @@ struct CmdBindDescriptorBuffersEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, bufferCount, pBindingInfos); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindDescriptorBuffersEXT& args);
 
 
 struct CmdSetDescriptorBufferOffsetsEXT
@@ -6919,6 +8102,8 @@ struct CmdSetDescriptorBufferOffsetsEXT
     auto GetTuple() const { return std::tie(commandBuffer, pipelineBindPoint, layout, firstSet, setCount, pBufferIndices, pOffsets); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDescriptorBufferOffsetsEXT& args);
+
 
 struct CmdBindDescriptorBufferEmbeddedSamplersEXT
 {
@@ -6930,6 +8115,8 @@ struct CmdBindDescriptorBufferEmbeddedSamplersEXT
     auto GetTuple() const { return std::tie(commandBuffer, pipelineBindPoint, layout, set); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindDescriptorBufferEmbeddedSamplersEXT& args);
+
 
 struct CmdSetFragmentShadingRateEnumNV
 {
@@ -6940,6 +8127,8 @@ struct CmdSetFragmentShadingRateEnumNV
 
     auto GetTuple() const { return std::tie(commandBuffer, shadingRate, combinerOps); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetFragmentShadingRateEnumNV& args);
 
 
 struct GetDeviceFaultInfoEXT
@@ -6953,6 +8142,8 @@ struct GetDeviceFaultInfoEXT
     auto GetTuple() const { return std::tie(result, device, pFaultCounts, pFaultInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceFaultInfoEXT& args);
+
 
 struct AcquireWinrtDisplayNV
 {
@@ -6962,6 +8153,8 @@ struct AcquireWinrtDisplayNV
 
     auto GetTuple() const { return std::tie(result, physicalDevice, display); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, AcquireWinrtDisplayNV& args);
 
 
 struct GetWinrtDisplayNV
@@ -6974,6 +8167,8 @@ struct GetWinrtDisplayNV
 
     auto GetTuple() const { return std::tie(result, physicalDevice, deviceRelativeId, pDisplay); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetWinrtDisplayNV& args);
 
 
 struct CreateDirectFBSurfaceEXT
@@ -6988,6 +8183,8 @@ struct CreateDirectFBSurfaceEXT
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDirectFBSurfaceEXT& args);
+
 
 struct GetPhysicalDeviceDirectFBPresentationSupportEXT
 {
@@ -6998,6 +8195,8 @@ struct GetPhysicalDeviceDirectFBPresentationSupportEXT
 
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, dfb); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceDirectFBPresentationSupportEXT& args);
 
 
 struct CmdSetVertexInputEXT
@@ -7012,6 +8211,8 @@ struct CmdSetVertexInputEXT
     auto GetTuple() const { return std::tie(commandBuffer, vertexBindingDescriptionCount, pVertexBindingDescriptions, vertexAttributeDescriptionCount, pVertexAttributeDescriptions); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetVertexInputEXT& args);
+
 
 struct GetMemoryZirconHandleFUCHSIA
 {
@@ -7023,6 +8224,8 @@ struct GetMemoryZirconHandleFUCHSIA
 
     auto GetTuple() const { return std::tie(result, device, pGetZirconHandleInfo, pZirconHandle); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryZirconHandleFUCHSIA& args);
 
 
 struct GetMemoryZirconHandlePropertiesFUCHSIA
@@ -7037,6 +8240,8 @@ struct GetMemoryZirconHandlePropertiesFUCHSIA
     auto GetTuple() const { return std::tie(result, device, handleType, zirconHandle, pMemoryZirconHandleProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryZirconHandlePropertiesFUCHSIA& args);
+
 
 struct ImportSemaphoreZirconHandleFUCHSIA
 {
@@ -7047,6 +8252,8 @@ struct ImportSemaphoreZirconHandleFUCHSIA
 
     auto GetTuple() const { return std::tie(result, device, pImportSemaphoreZirconHandleInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ImportSemaphoreZirconHandleFUCHSIA& args);
 
 
 struct GetSemaphoreZirconHandleFUCHSIA
@@ -7060,6 +8267,8 @@ struct GetSemaphoreZirconHandleFUCHSIA
     auto GetTuple() const { return std::tie(result, device, pGetZirconHandleInfo, pZirconHandle); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetSemaphoreZirconHandleFUCHSIA& args);
+
 
 struct CmdBindInvocationMaskHUAWEI
 {
@@ -7069,6 +8278,8 @@ struct CmdBindInvocationMaskHUAWEI
 
     auto GetTuple() const { return std::tie(commandBuffer, imageView, imageLayout); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindInvocationMaskHUAWEI& args);
 
 
 struct GetMemoryRemoteAddressNV
@@ -7082,6 +8293,8 @@ struct GetMemoryRemoteAddressNV
     auto GetTuple() const { return std::tie(result, device, pMemoryGetRemoteAddressInfo, pAddress); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryRemoteAddressNV& args);
+
 
 struct CmdSetPatchControlPointsEXT
 {
@@ -7090,6 +8303,8 @@ struct CmdSetPatchControlPointsEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, patchControlPoints); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPatchControlPointsEXT& args);
 
 
 struct CmdSetRasterizerDiscardEnableEXT
@@ -7100,6 +8315,8 @@ struct CmdSetRasterizerDiscardEnableEXT
     auto GetTuple() const { return std::tie(commandBuffer, rasterizerDiscardEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRasterizerDiscardEnableEXT& args);
+
 
 struct CmdSetDepthBiasEnableEXT
 {
@@ -7108,6 +8325,8 @@ struct CmdSetDepthBiasEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, depthBiasEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthBiasEnableEXT& args);
 
 
 struct CmdSetLogicOpEXT
@@ -7118,6 +8337,8 @@ struct CmdSetLogicOpEXT
     auto GetTuple() const { return std::tie(commandBuffer, logicOp); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetLogicOpEXT& args);
+
 
 struct CmdSetPrimitiveRestartEnableEXT
 {
@@ -7126,6 +8347,8 @@ struct CmdSetPrimitiveRestartEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, primitiveRestartEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPrimitiveRestartEnableEXT& args);
 
 
 struct CreateScreenSurfaceQNX
@@ -7140,6 +8363,8 @@ struct CreateScreenSurfaceQNX
     auto GetTuple() const { return std::tie(result, instance, pCreateInfo, pAllocator, pSurface); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateScreenSurfaceQNX& args);
+
 
 struct GetPhysicalDeviceScreenPresentationSupportQNX
 {
@@ -7151,6 +8376,8 @@ struct GetPhysicalDeviceScreenPresentationSupportQNX
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, window); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceScreenPresentationSupportQNX& args);
+
 
 struct CmdSetColorWriteEnableEXT
 {
@@ -7161,6 +8388,8 @@ struct CmdSetColorWriteEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, attachmentCount, pColorWriteEnables); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetColorWriteEnableEXT& args);
 
 
 struct CmdDrawMultiEXT
@@ -7175,6 +8404,8 @@ struct CmdDrawMultiEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, drawCount, pVertexInfo, instanceCount, firstInstance, stride); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMultiEXT& args);
 
 
 struct CmdDrawMultiIndexedEXT
@@ -7191,6 +8422,8 @@ struct CmdDrawMultiIndexedEXT
     auto GetTuple() const { return std::tie(commandBuffer, drawCount, pIndexInfo, instanceCount, firstInstance, stride, pVertexOffset); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMultiIndexedEXT& args);
+
 
 struct CreateMicromapEXT
 {
@@ -7204,6 +8437,8 @@ struct CreateMicromapEXT
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pMicromap); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateMicromapEXT& args);
+
 
 struct DestroyMicromapEXT
 {
@@ -7215,6 +8450,8 @@ struct DestroyMicromapEXT
     auto GetTuple() const { return std::tie(device, micromap, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyMicromapEXT& args);
+
 
 struct CmdBuildMicromapsEXT
 {
@@ -7225,6 +8462,8 @@ struct CmdBuildMicromapsEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBuildMicromapsEXT& args);
 
 
 struct BuildMicromapsEXT
@@ -7239,6 +8478,8 @@ struct BuildMicromapsEXT
     auto GetTuple() const { return std::tie(result, device, deferredOperation, infoCount, pInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BuildMicromapsEXT& args);
+
 
 struct CopyMicromapEXT
 {
@@ -7250,6 +8491,8 @@ struct CopyMicromapEXT
 
     auto GetTuple() const { return std::tie(result, device, deferredOperation, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyMicromapEXT& args);
 
 
 struct CopyMicromapToMemoryEXT
@@ -7263,6 +8506,8 @@ struct CopyMicromapToMemoryEXT
     auto GetTuple() const { return std::tie(result, device, deferredOperation, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyMicromapToMemoryEXT& args);
+
 
 struct CopyMemoryToMicromapEXT
 {
@@ -7274,6 +8519,8 @@ struct CopyMemoryToMicromapEXT
 
     auto GetTuple() const { return std::tie(result, device, deferredOperation, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyMemoryToMicromapEXT& args);
 
 
 struct WriteMicromapsPropertiesEXT
@@ -7291,6 +8538,8 @@ struct WriteMicromapsPropertiesEXT
     auto GetTuple() const { return std::tie(result, device, micromapCount, pMicromaps, queryType, dataSize, pData, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, WriteMicromapsPropertiesEXT& args);
+
 
 struct CmdCopyMicromapEXT
 {
@@ -7300,6 +8549,8 @@ struct CmdCopyMicromapEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyMicromapEXT& args);
 
 
 struct CmdCopyMicromapToMemoryEXT
@@ -7311,6 +8562,8 @@ struct CmdCopyMicromapToMemoryEXT
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyMicromapToMemoryEXT& args);
+
 
 struct CmdCopyMemoryToMicromapEXT
 {
@@ -7320,6 +8573,8 @@ struct CmdCopyMemoryToMicromapEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyMemoryToMicromapEXT& args);
 
 
 struct CmdWriteMicromapsPropertiesEXT
@@ -7335,6 +8590,8 @@ struct CmdWriteMicromapsPropertiesEXT
     auto GetTuple() const { return std::tie(commandBuffer, micromapCount, pMicromaps, queryType, queryPool, firstQuery); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteMicromapsPropertiesEXT& args);
+
 
 struct GetDeviceMicromapCompatibilityEXT
 {
@@ -7345,6 +8602,8 @@ struct GetDeviceMicromapCompatibilityEXT
 
     auto GetTuple() const { return std::tie(device, pVersionInfo, pCompatibility); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceMicromapCompatibilityEXT& args);
 
 
 struct GetMicromapBuildSizesEXT
@@ -7358,6 +8617,8 @@ struct GetMicromapBuildSizesEXT
     auto GetTuple() const { return std::tie(device, buildType, pBuildInfo, pSizeInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMicromapBuildSizesEXT& args);
+
 
 struct CmdDrawClusterHUAWEI
 {
@@ -7369,6 +8630,8 @@ struct CmdDrawClusterHUAWEI
     auto GetTuple() const { return std::tie(commandBuffer, groupCountX, groupCountY, groupCountZ); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawClusterHUAWEI& args);
+
 
 struct CmdDrawClusterIndirectHUAWEI
 {
@@ -7378,6 +8641,8 @@ struct CmdDrawClusterIndirectHUAWEI
 
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawClusterIndirectHUAWEI& args);
 
 
 struct SetDeviceMemoryPriorityEXT
@@ -7389,6 +8654,8 @@ struct SetDeviceMemoryPriorityEXT
     auto GetTuple() const { return std::tie(device, memory, priority); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetDeviceMemoryPriorityEXT& args);
+
 
 struct CmdSetDispatchParametersARM
 {
@@ -7398,6 +8665,8 @@ struct CmdSetDispatchParametersARM
 
     auto GetTuple() const { return std::tie(commandBuffer, pDispatchParameters); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDispatchParametersARM& args);
 
 
 struct GetDescriptorSetLayoutHostMappingInfoVALVE
@@ -7410,6 +8679,8 @@ struct GetDescriptorSetLayoutHostMappingInfoVALVE
     auto GetTuple() const { return std::tie(device, pBindingReference, pHostMapping); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDescriptorSetLayoutHostMappingInfoVALVE& args);
+
 
 struct GetDescriptorSetHostMappingVALVE
 {
@@ -7420,6 +8691,8 @@ struct GetDescriptorSetHostMappingVALVE
 
     auto GetTuple() const { return std::tie(device, descriptorSet, ppData); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDescriptorSetHostMappingVALVE& args);
 
 
 struct GetPipelineIndirectMemoryRequirementsNV
@@ -7432,6 +8705,8 @@ struct GetPipelineIndirectMemoryRequirementsNV
     auto GetTuple() const { return std::tie(device, pCreateInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPipelineIndirectMemoryRequirementsNV& args);
+
 
 struct CmdUpdatePipelineIndirectBufferNV
 {
@@ -7441,6 +8716,8 @@ struct CmdUpdatePipelineIndirectBufferNV
 
     auto GetTuple() const { return std::tie(commandBuffer, pipelineBindPoint, pipeline); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdUpdatePipelineIndirectBufferNV& args);
 
 
 struct GetPipelineIndirectDeviceAddressNV
@@ -7453,6 +8730,8 @@ struct GetPipelineIndirectDeviceAddressNV
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPipelineIndirectDeviceAddressNV& args);
+
 
 struct CmdSetDepthClampEnableEXT
 {
@@ -7461,6 +8740,8 @@ struct CmdSetDepthClampEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, depthClampEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthClampEnableEXT& args);
 
 
 struct CmdSetPolygonModeEXT
@@ -7471,6 +8752,8 @@ struct CmdSetPolygonModeEXT
     auto GetTuple() const { return std::tie(commandBuffer, polygonMode); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPolygonModeEXT& args);
+
 
 struct CmdSetRasterizationSamplesEXT
 {
@@ -7479,6 +8762,8 @@ struct CmdSetRasterizationSamplesEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, rasterizationSamples); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRasterizationSamplesEXT& args);
 
 
 struct CmdSetSampleMaskEXT
@@ -7491,6 +8776,8 @@ struct CmdSetSampleMaskEXT
     auto GetTuple() const { return std::tie(commandBuffer, samples, pSampleMask); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetSampleMaskEXT& args);
+
 
 struct CmdSetAlphaToCoverageEnableEXT
 {
@@ -7499,6 +8786,8 @@ struct CmdSetAlphaToCoverageEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, alphaToCoverageEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetAlphaToCoverageEnableEXT& args);
 
 
 struct CmdSetAlphaToOneEnableEXT
@@ -7509,6 +8798,8 @@ struct CmdSetAlphaToOneEnableEXT
     auto GetTuple() const { return std::tie(commandBuffer, alphaToOneEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetAlphaToOneEnableEXT& args);
+
 
 struct CmdSetLogicOpEnableEXT
 {
@@ -7517,6 +8808,8 @@ struct CmdSetLogicOpEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, logicOpEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetLogicOpEnableEXT& args);
 
 
 struct CmdSetColorBlendEnableEXT
@@ -7530,6 +8823,8 @@ struct CmdSetColorBlendEnableEXT
     auto GetTuple() const { return std::tie(commandBuffer, firstAttachment, attachmentCount, pColorBlendEnables); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetColorBlendEnableEXT& args);
+
 
 struct CmdSetColorBlendEquationEXT
 {
@@ -7541,6 +8836,8 @@ struct CmdSetColorBlendEquationEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, firstAttachment, attachmentCount, pColorBlendEquations); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetColorBlendEquationEXT& args);
 
 
 struct CmdSetColorWriteMaskEXT
@@ -7554,6 +8851,8 @@ struct CmdSetColorWriteMaskEXT
     auto GetTuple() const { return std::tie(commandBuffer, firstAttachment, attachmentCount, pColorWriteMasks); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetColorWriteMaskEXT& args);
+
 
 struct CmdSetTessellationDomainOriginEXT
 {
@@ -7562,6 +8861,8 @@ struct CmdSetTessellationDomainOriginEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, domainOrigin); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetTessellationDomainOriginEXT& args);
 
 
 struct CmdSetRasterizationStreamEXT
@@ -7572,6 +8873,8 @@ struct CmdSetRasterizationStreamEXT
     auto GetTuple() const { return std::tie(commandBuffer, rasterizationStream); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRasterizationStreamEXT& args);
+
 
 struct CmdSetConservativeRasterizationModeEXT
 {
@@ -7580,6 +8883,8 @@ struct CmdSetConservativeRasterizationModeEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, conservativeRasterizationMode); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetConservativeRasterizationModeEXT& args);
 
 
 struct CmdSetExtraPrimitiveOverestimationSizeEXT
@@ -7590,6 +8895,8 @@ struct CmdSetExtraPrimitiveOverestimationSizeEXT
     auto GetTuple() const { return std::tie(commandBuffer, extraPrimitiveOverestimationSize); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetExtraPrimitiveOverestimationSizeEXT& args);
+
 
 struct CmdSetDepthClipEnableEXT
 {
@@ -7599,6 +8906,8 @@ struct CmdSetDepthClipEnableEXT
     auto GetTuple() const { return std::tie(commandBuffer, depthClipEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthClipEnableEXT& args);
+
 
 struct CmdSetSampleLocationsEnableEXT
 {
@@ -7607,6 +8916,8 @@ struct CmdSetSampleLocationsEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, sampleLocationsEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetSampleLocationsEnableEXT& args);
 
 
 struct CmdSetColorBlendAdvancedEXT
@@ -7620,6 +8931,8 @@ struct CmdSetColorBlendAdvancedEXT
     auto GetTuple() const { return std::tie(commandBuffer, firstAttachment, attachmentCount, pColorBlendAdvanced); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetColorBlendAdvancedEXT& args);
+
 
 struct CmdSetProvokingVertexModeEXT
 {
@@ -7628,6 +8941,8 @@ struct CmdSetProvokingVertexModeEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, provokingVertexMode); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetProvokingVertexModeEXT& args);
 
 
 struct CmdSetLineRasterizationModeEXT
@@ -7638,6 +8953,8 @@ struct CmdSetLineRasterizationModeEXT
     auto GetTuple() const { return std::tie(commandBuffer, lineRasterizationMode); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetLineRasterizationModeEXT& args);
+
 
 struct CmdSetLineStippleEnableEXT
 {
@@ -7646,6 +8963,8 @@ struct CmdSetLineStippleEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, stippledLineEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetLineStippleEnableEXT& args);
 
 
 struct CmdSetDepthClipNegativeOneToOneEXT
@@ -7656,6 +8975,8 @@ struct CmdSetDepthClipNegativeOneToOneEXT
     auto GetTuple() const { return std::tie(commandBuffer, negativeOneToOne); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthClipNegativeOneToOneEXT& args);
+
 
 struct CmdSetViewportWScalingEnableNV
 {
@@ -7664,6 +8985,8 @@ struct CmdSetViewportWScalingEnableNV
 
     auto GetTuple() const { return std::tie(commandBuffer, viewportWScalingEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetViewportWScalingEnableNV& args);
 
 
 struct CmdSetViewportSwizzleNV
@@ -7677,6 +9000,8 @@ struct CmdSetViewportSwizzleNV
     auto GetTuple() const { return std::tie(commandBuffer, firstViewport, viewportCount, pViewportSwizzles); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetViewportSwizzleNV& args);
+
 
 struct CmdSetCoverageToColorEnableNV
 {
@@ -7685,6 +9010,8 @@ struct CmdSetCoverageToColorEnableNV
 
     auto GetTuple() const { return std::tie(commandBuffer, coverageToColorEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCoverageToColorEnableNV& args);
 
 
 struct CmdSetCoverageToColorLocationNV
@@ -7695,6 +9022,8 @@ struct CmdSetCoverageToColorLocationNV
     auto GetTuple() const { return std::tie(commandBuffer, coverageToColorLocation); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCoverageToColorLocationNV& args);
+
 
 struct CmdSetCoverageModulationModeNV
 {
@@ -7704,6 +9033,8 @@ struct CmdSetCoverageModulationModeNV
     auto GetTuple() const { return std::tie(commandBuffer, coverageModulationMode); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCoverageModulationModeNV& args);
+
 
 struct CmdSetCoverageModulationTableEnableNV
 {
@@ -7712,6 +9043,8 @@ struct CmdSetCoverageModulationTableEnableNV
 
     auto GetTuple() const { return std::tie(commandBuffer, coverageModulationTableEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCoverageModulationTableEnableNV& args);
 
 
 struct CmdSetCoverageModulationTableNV
@@ -7724,6 +9057,8 @@ struct CmdSetCoverageModulationTableNV
     auto GetTuple() const { return std::tie(commandBuffer, coverageModulationTableCount, pCoverageModulationTable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCoverageModulationTableNV& args);
+
 
 struct CmdSetShadingRateImageEnableNV
 {
@@ -7732,6 +9067,8 @@ struct CmdSetShadingRateImageEnableNV
 
     auto GetTuple() const { return std::tie(commandBuffer, shadingRateImageEnable); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetShadingRateImageEnableNV& args);
 
 
 struct CmdSetRepresentativeFragmentTestEnableNV
@@ -7742,6 +9079,8 @@ struct CmdSetRepresentativeFragmentTestEnableNV
     auto GetTuple() const { return std::tie(commandBuffer, representativeFragmentTestEnable); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRepresentativeFragmentTestEnableNV& args);
+
 
 struct CmdSetCoverageReductionModeNV
 {
@@ -7750,6 +9089,8 @@ struct CmdSetCoverageReductionModeNV
 
     auto GetTuple() const { return std::tie(commandBuffer, coverageReductionMode); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetCoverageReductionModeNV& args);
 
 
 struct CreateTensorARM
@@ -7764,6 +9105,8 @@ struct CreateTensorARM
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pTensor); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateTensorARM& args);
+
 
 struct DestroyTensorARM
 {
@@ -7774,6 +9117,8 @@ struct DestroyTensorARM
 
     auto GetTuple() const { return std::tie(device, tensor, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyTensorARM& args);
 
 
 struct CreateTensorViewARM
@@ -7788,6 +9133,8 @@ struct CreateTensorViewARM
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pView); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateTensorViewARM& args);
+
 
 struct DestroyTensorViewARM
 {
@@ -7799,6 +9146,8 @@ struct DestroyTensorViewARM
     auto GetTuple() const { return std::tie(device, tensorView, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyTensorViewARM& args);
+
 
 struct GetTensorMemoryRequirementsARM
 {
@@ -7809,6 +9158,8 @@ struct GetTensorMemoryRequirementsARM
 
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetTensorMemoryRequirementsARM& args);
 
 
 struct BindTensorMemoryARM
@@ -7822,6 +9173,8 @@ struct BindTensorMemoryARM
     auto GetTuple() const { return std::tie(result, device, bindInfoCount, pBindInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindTensorMemoryARM& args);
+
 
 struct GetDeviceTensorMemoryRequirementsARM
 {
@@ -7833,6 +9186,8 @@ struct GetDeviceTensorMemoryRequirementsARM
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceTensorMemoryRequirementsARM& args);
+
 
 struct CmdCopyTensorARM
 {
@@ -7842,6 +9197,8 @@ struct CmdCopyTensorARM
 
     auto GetTuple() const { return std::tie(commandBuffer, pCopyTensorInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyTensorARM& args);
 
 
 struct GetPhysicalDeviceExternalTensorPropertiesARM
@@ -7854,6 +9211,8 @@ struct GetPhysicalDeviceExternalTensorPropertiesARM
     auto GetTuple() const { return std::tie(physicalDevice, pExternalTensorInfo, pExternalTensorProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceExternalTensorPropertiesARM& args);
+
 
 struct GetShaderModuleIdentifierEXT
 {
@@ -7865,6 +9224,8 @@ struct GetShaderModuleIdentifierEXT
     auto GetTuple() const { return std::tie(device, shaderModule, pIdentifier); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetShaderModuleIdentifierEXT& args);
+
 
 struct GetShaderModuleCreateInfoIdentifierEXT
 {
@@ -7875,6 +9236,8 @@ struct GetShaderModuleCreateInfoIdentifierEXT
 
     auto GetTuple() const { return std::tie(device, pCreateInfo, pIdentifier); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetShaderModuleCreateInfoIdentifierEXT& args);
 
 
 struct GetPhysicalDeviceOpticalFlowImageFormatsNV
@@ -7889,6 +9252,8 @@ struct GetPhysicalDeviceOpticalFlowImageFormatsNV
     auto GetTuple() const { return std::tie(result, physicalDevice, pOpticalFlowImageFormatInfo, pFormatCount, pImageFormatProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceOpticalFlowImageFormatsNV& args);
+
 
 struct CreateOpticalFlowSessionNV
 {
@@ -7902,6 +9267,8 @@ struct CreateOpticalFlowSessionNV
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pSession); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateOpticalFlowSessionNV& args);
+
 
 struct DestroyOpticalFlowSessionNV
 {
@@ -7912,6 +9279,8 @@ struct DestroyOpticalFlowSessionNV
 
     auto GetTuple() const { return std::tie(device, session, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyOpticalFlowSessionNV& args);
 
 
 struct BindOpticalFlowSessionImageNV
@@ -7926,6 +9295,8 @@ struct BindOpticalFlowSessionImageNV
     auto GetTuple() const { return std::tie(result, device, session, bindingPoint, view, layout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindOpticalFlowSessionImageNV& args);
+
 
 struct CmdOpticalFlowExecuteNV
 {
@@ -7937,6 +9308,8 @@ struct CmdOpticalFlowExecuteNV
     auto GetTuple() const { return std::tie(commandBuffer, session, pExecuteInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdOpticalFlowExecuteNV& args);
+
 
 struct AntiLagUpdateAMD
 {
@@ -7946,6 +9319,8 @@ struct AntiLagUpdateAMD
 
     auto GetTuple() const { return std::tie(device, pData); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, AntiLagUpdateAMD& args);
 
 
 struct CreateShadersEXT
@@ -7961,6 +9336,8 @@ struct CreateShadersEXT
     auto GetTuple() const { return std::tie(result, device, createInfoCount, pCreateInfos, pAllocator, pShaders); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateShadersEXT& args);
+
 
 struct DestroyShaderEXT
 {
@@ -7971,6 +9348,8 @@ struct DestroyShaderEXT
 
     auto GetTuple() const { return std::tie(device, shader, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyShaderEXT& args);
 
 
 struct GetShaderBinaryDataEXT
@@ -7985,6 +9364,8 @@ struct GetShaderBinaryDataEXT
     auto GetTuple() const { return std::tie(result, device, shader, pDataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetShaderBinaryDataEXT& args);
+
 
 struct CmdBindShadersEXT
 {
@@ -7997,6 +9378,8 @@ struct CmdBindShadersEXT
     auto GetTuple() const { return std::tie(commandBuffer, stageCount, pStages, pShaders); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindShadersEXT& args);
+
 
 struct CmdSetDepthClampRangeEXT
 {
@@ -8007,6 +9390,8 @@ struct CmdSetDepthClampRangeEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, depthClampMode, pDepthClampRange); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetDepthClampRangeEXT& args);
 
 
 struct GetFramebufferTilePropertiesQCOM
@@ -8021,6 +9406,8 @@ struct GetFramebufferTilePropertiesQCOM
     auto GetTuple() const { return std::tie(result, device, framebuffer, pPropertiesCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetFramebufferTilePropertiesQCOM& args);
+
 
 struct GetDynamicRenderingTilePropertiesQCOM
 {
@@ -8032,6 +9419,8 @@ struct GetDynamicRenderingTilePropertiesQCOM
 
     auto GetTuple() const { return std::tie(result, device, pRenderingInfo, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDynamicRenderingTilePropertiesQCOM& args);
 
 
 struct GetPhysicalDeviceCooperativeVectorPropertiesEXT
@@ -8045,6 +9434,8 @@ struct GetPhysicalDeviceCooperativeVectorPropertiesEXT
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceCooperativeVectorPropertiesEXT& args);
+
 
 struct GetPhysicalDeviceCooperativeVectorPropertiesNV
 {
@@ -8057,6 +9448,8 @@ struct GetPhysicalDeviceCooperativeVectorPropertiesNV
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceCooperativeVectorPropertiesNV& args);
+
 
 struct ConvertCooperativeVectorMatrixEXT
 {
@@ -8067,6 +9460,8 @@ struct ConvertCooperativeVectorMatrixEXT
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, ConvertCooperativeVectorMatrixEXT& args);
 
 
 struct ConvertCooperativeVectorMatrixNV
@@ -8079,6 +9474,8 @@ struct ConvertCooperativeVectorMatrixNV
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, ConvertCooperativeVectorMatrixNV& args);
+
 
 struct CmdConvertCooperativeVectorMatrixEXT
 {
@@ -8090,6 +9487,8 @@ struct CmdConvertCooperativeVectorMatrixEXT
     auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdConvertCooperativeVectorMatrixEXT& args);
+
 
 struct CmdConvertCooperativeVectorMatrixNV
 {
@@ -8100,6 +9499,8 @@ struct CmdConvertCooperativeVectorMatrixNV
 
     auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdConvertCooperativeVectorMatrixNV& args);
 
 
 struct SetLatencySleepModeNV
@@ -8113,6 +9514,8 @@ struct SetLatencySleepModeNV
     auto GetTuple() const { return std::tie(result, device, swapchain, pSleepModeInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetLatencySleepModeNV& args);
+
 
 struct LatencySleepNV
 {
@@ -8125,6 +9528,8 @@ struct LatencySleepNV
     auto GetTuple() const { return std::tie(result, device, swapchain, pSleepInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, LatencySleepNV& args);
+
 
 struct SetLatencyMarkerNV
 {
@@ -8135,6 +9540,8 @@ struct SetLatencyMarkerNV
 
     auto GetTuple() const { return std::tie(device, swapchain, pLatencyMarkerInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, SetLatencyMarkerNV& args);
 
 
 struct GetLatencyTimingsNV
@@ -8147,6 +9554,8 @@ struct GetLatencyTimingsNV
     auto GetTuple() const { return std::tie(device, swapchain, pLatencyMarkerInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetLatencyTimingsNV& args);
+
 
 struct QueueNotifyOutOfBandNV
 {
@@ -8156,6 +9565,8 @@ struct QueueNotifyOutOfBandNV
 
     auto GetTuple() const { return std::tie(queue, pQueueTypeInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, QueueNotifyOutOfBandNV& args);
 
 
 struct CreateDataGraphPipelinesARM
@@ -8173,6 +9584,8 @@ struct CreateDataGraphPipelinesARM
     auto GetTuple() const { return std::tie(result, device, deferredOperation, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDataGraphPipelinesARM& args);
+
 
 struct CreateDataGraphPipelineSessionARM
 {
@@ -8185,6 +9598,8 @@ struct CreateDataGraphPipelineSessionARM
 
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pSession); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateDataGraphPipelineSessionARM& args);
 
 
 struct GetDataGraphPipelineSessionBindPointRequirementsARM
@@ -8199,6 +9614,8 @@ struct GetDataGraphPipelineSessionBindPointRequirementsARM
     auto GetTuple() const { return std::tie(result, device, pInfo, pBindPointRequirementCount, pBindPointRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDataGraphPipelineSessionBindPointRequirementsARM& args);
+
 
 struct GetDataGraphPipelineSessionMemoryRequirementsARM
 {
@@ -8209,6 +9626,8 @@ struct GetDataGraphPipelineSessionMemoryRequirementsARM
 
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDataGraphPipelineSessionMemoryRequirementsARM& args);
 
 
 struct BindDataGraphPipelineSessionMemoryARM
@@ -8222,6 +9641,8 @@ struct BindDataGraphPipelineSessionMemoryARM
     auto GetTuple() const { return std::tie(result, device, bindInfoCount, pBindInfos); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, BindDataGraphPipelineSessionMemoryARM& args);
+
 
 struct DestroyDataGraphPipelineSessionARM
 {
@@ -8233,6 +9654,8 @@ struct DestroyDataGraphPipelineSessionARM
     auto GetTuple() const { return std::tie(device, session, pAllocator); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyDataGraphPipelineSessionARM& args);
+
 
 struct CmdDispatchDataGraphARM
 {
@@ -8243,6 +9666,8 @@ struct CmdDispatchDataGraphARM
 
     auto GetTuple() const { return std::tie(commandBuffer, session, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDispatchDataGraphARM& args);
 
 
 struct GetDataGraphPipelineAvailablePropertiesARM
@@ -8257,6 +9682,8 @@ struct GetDataGraphPipelineAvailablePropertiesARM
     auto GetTuple() const { return std::tie(result, device, pPipelineInfo, pPropertiesCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDataGraphPipelineAvailablePropertiesARM& args);
+
 
 struct GetDataGraphPipelinePropertiesARM
 {
@@ -8269,6 +9696,8 @@ struct GetDataGraphPipelinePropertiesARM
 
     auto GetTuple() const { return std::tie(result, device, pPipelineInfo, propertiesCount, pProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDataGraphPipelinePropertiesARM& args);
 
 
 struct GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM
@@ -8283,6 +9712,8 @@ struct GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, pQueueFamilyDataGraphPropertyCount, pQueueFamilyDataGraphProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceQueueFamilyDataGraphPropertiesARM& args);
+
 
 struct GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM
 {
@@ -8294,6 +9725,8 @@ struct GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM
     auto GetTuple() const { return std::tie(physicalDevice, pQueueFamilyDataGraphProcessingEngineInfo, pQueueFamilyDataGraphProcessingEngineProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM& args);
+
 
 struct CmdSetAttachmentFeedbackLoopEnableEXT
 {
@@ -8302,6 +9735,8 @@ struct CmdSetAttachmentFeedbackLoopEnableEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, aspectMask); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetAttachmentFeedbackLoopEnableEXT& args);
 
 
 struct CmdBindTileMemoryQCOM
@@ -8313,6 +9748,8 @@ struct CmdBindTileMemoryQCOM
     auto GetTuple() const { return std::tie(commandBuffer, pTileMemoryBindInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBindTileMemoryQCOM& args);
+
 
 struct CmdDecompressMemoryEXT
 {
@@ -8322,6 +9759,8 @@ struct CmdDecompressMemoryEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pDecompressMemoryInfoEXT); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDecompressMemoryEXT& args);
 
 
 struct CmdDecompressMemoryIndirectCountEXT
@@ -8336,6 +9775,8 @@ struct CmdDecompressMemoryIndirectCountEXT
     auto GetTuple() const { return std::tie(commandBuffer, decompressionMethod, indirectCommandsAddress, indirectCommandsCountAddress, maxDecompressionCount, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDecompressMemoryIndirectCountEXT& args);
+
 
 struct GetPartitionedAccelerationStructuresBuildSizesNV
 {
@@ -8347,6 +9788,8 @@ struct GetPartitionedAccelerationStructuresBuildSizesNV
     auto GetTuple() const { return std::tie(device, pInfo, pSizeInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPartitionedAccelerationStructuresBuildSizesNV& args);
+
 
 struct CmdBuildPartitionedAccelerationStructuresNV
 {
@@ -8356,6 +9799,8 @@ struct CmdBuildPartitionedAccelerationStructuresNV
 
     auto GetTuple() const { return std::tie(commandBuffer, pBuildInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBuildPartitionedAccelerationStructuresNV& args);
 
 
 struct GetGeneratedCommandsMemoryRequirementsEXT
@@ -8368,6 +9813,8 @@ struct GetGeneratedCommandsMemoryRequirementsEXT
     auto GetTuple() const { return std::tie(device, pInfo, pMemoryRequirements); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetGeneratedCommandsMemoryRequirementsEXT& args);
+
 
 struct CmdPreprocessGeneratedCommandsEXT
 {
@@ -8379,6 +9826,8 @@ struct CmdPreprocessGeneratedCommandsEXT
     auto GetTuple() const { return std::tie(commandBuffer, pGeneratedCommandsInfo, stateCommandBuffer); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPreprocessGeneratedCommandsEXT& args);
+
 
 struct CmdExecuteGeneratedCommandsEXT
 {
@@ -8389,6 +9838,8 @@ struct CmdExecuteGeneratedCommandsEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, isPreprocessed, pGeneratedCommandsInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdExecuteGeneratedCommandsEXT& args);
 
 
 struct CreateIndirectCommandsLayoutEXT
@@ -8403,6 +9854,8 @@ struct CreateIndirectCommandsLayoutEXT
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pIndirectCommandsLayout); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateIndirectCommandsLayoutEXT& args);
+
 
 struct DestroyIndirectCommandsLayoutEXT
 {
@@ -8413,6 +9866,8 @@ struct DestroyIndirectCommandsLayoutEXT
 
     auto GetTuple() const { return std::tie(device, indirectCommandsLayout, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyIndirectCommandsLayoutEXT& args);
 
 
 struct CreateIndirectExecutionSetEXT
@@ -8427,6 +9882,8 @@ struct CreateIndirectExecutionSetEXT
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pIndirectExecutionSet); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateIndirectExecutionSetEXT& args);
+
 
 struct DestroyIndirectExecutionSetEXT
 {
@@ -8437,6 +9894,8 @@ struct DestroyIndirectExecutionSetEXT
 
     auto GetTuple() const { return std::tie(device, indirectExecutionSet, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyIndirectExecutionSetEXT& args);
 
 
 struct UpdateIndirectExecutionSetPipelineEXT
@@ -8450,6 +9909,8 @@ struct UpdateIndirectExecutionSetPipelineEXT
     auto GetTuple() const { return std::tie(device, indirectExecutionSet, executionSetWriteCount, pExecutionSetWrites); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, UpdateIndirectExecutionSetPipelineEXT& args);
+
 
 struct UpdateIndirectExecutionSetShaderEXT
 {
@@ -8461,6 +9922,8 @@ struct UpdateIndirectExecutionSetShaderEXT
 
     auto GetTuple() const { return std::tie(device, indirectExecutionSet, executionSetWriteCount, pExecutionSetWrites); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, UpdateIndirectExecutionSetShaderEXT& args);
 
 
 struct GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV
@@ -8474,6 +9937,8 @@ struct GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV
     auto GetTuple() const { return std::tie(result, physicalDevice, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV& args);
+
 
 struct GetMemoryMetalHandleEXT
 {
@@ -8485,6 +9950,8 @@ struct GetMemoryMetalHandleEXT
 
     auto GetTuple() const { return std::tie(result, device, pGetMetalHandleInfo, pHandle); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryMetalHandleEXT& args);
 
 
 struct GetMemoryMetalHandlePropertiesEXT
@@ -8498,6 +9965,8 @@ struct GetMemoryMetalHandlePropertiesEXT
 
     auto GetTuple() const { return std::tie(result, device, handleType, pHandle, pMemoryMetalHandleProperties); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetMemoryMetalHandlePropertiesEXT& args);
 
 
 struct EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM
@@ -8513,6 +9982,8 @@ struct EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, pCounterCount, pCounters, pCounterDescriptions); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, EnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM& args);
+
 
 struct CmdEndRendering2EXT
 {
@@ -8523,6 +9994,8 @@ struct CmdEndRendering2EXT
     auto GetTuple() const { return std::tie(commandBuffer, pRenderingEndInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdEndRendering2EXT& args);
+
 
 struct CmdBeginCustomResolveEXT
 {
@@ -8532,6 +10005,8 @@ struct CmdBeginCustomResolveEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, pBeginCustomResolveInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBeginCustomResolveEXT& args);
 
 
 struct GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM
@@ -8548,6 +10023,8 @@ struct GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, pQueueFamilyDataGraphProperties, pOpticalFlowImageFormatInfo, pFormatCount, pImageFormatProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceQueueFamilyDataGraphOpticalFlowImageFormatsARM& args);
+
 
 struct GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM
 {
@@ -8561,6 +10038,8 @@ struct GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM
     auto GetTuple() const { return std::tie(result, physicalDevice, queueFamilyIndex, pQueueFamilyDataGraphProperties, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceQueueFamilyDataGraphEngineOperationPropertiesARM& args);
+
 
 struct CmdSetComputeOccupancyPriorityNV
 {
@@ -8570,6 +10049,8 @@ struct CmdSetComputeOccupancyPriorityNV
 
     auto GetTuple() const { return std::tie(commandBuffer, pParameters); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetComputeOccupancyPriorityNV& args);
 
 
 struct GetPhysicalDeviceCooperativeMatrixProperties2EXT
@@ -8584,6 +10065,8 @@ struct GetPhysicalDeviceCooperativeMatrixProperties2EXT
     auto GetTuple() const { return std::tie(result, physicalDevice, pCooperativeMatrixInfo, pPropertyCount, pProperties); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetPhysicalDeviceCooperativeMatrixProperties2EXT& args);
+
 
 struct CmdSetPrimitiveRestartIndexEXT
 {
@@ -8592,6 +10075,8 @@ struct CmdSetPrimitiveRestartIndexEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, primitiveRestartIndex); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetPrimitiveRestartIndexEXT& args);
 
 
 struct CreateAccelerationStructureKHR
@@ -8606,6 +10091,8 @@ struct CreateAccelerationStructureKHR
     auto GetTuple() const { return std::tie(result, device, pCreateInfo, pAllocator, pAccelerationStructure); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateAccelerationStructureKHR& args);
+
 
 struct DestroyAccelerationStructureKHR
 {
@@ -8616,6 +10103,8 @@ struct DestroyAccelerationStructureKHR
 
     auto GetTuple() const { return std::tie(device, accelerationStructure, pAllocator); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DestroyAccelerationStructureKHR& args);
 
 
 struct CmdBuildAccelerationStructuresKHR
@@ -8628,6 +10117,8 @@ struct CmdBuildAccelerationStructuresKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos, ppBuildRangeInfos); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBuildAccelerationStructuresKHR& args);
 
 
 struct CmdBuildAccelerationStructuresIndirectKHR
@@ -8643,6 +10134,8 @@ struct CmdBuildAccelerationStructuresIndirectKHR
     auto GetTuple() const { return std::tie(commandBuffer, infoCount, pInfos, pIndirectDeviceAddresses, pIndirectStrides, ppMaxPrimitiveCounts); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdBuildAccelerationStructuresIndirectKHR& args);
+
 
 struct CopyAccelerationStructureToMemoryKHR
 {
@@ -8655,6 +10148,8 @@ struct CopyAccelerationStructureToMemoryKHR
     auto GetTuple() const { return std::tie(result, device, deferredOperation, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyAccelerationStructureToMemoryKHR& args);
+
 
 struct CopyMemoryToAccelerationStructureKHR
 {
@@ -8666,6 +10161,8 @@ struct CopyMemoryToAccelerationStructureKHR
 
     auto GetTuple() const { return std::tie(result, device, deferredOperation, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CopyMemoryToAccelerationStructureKHR& args);
 
 
 struct WriteAccelerationStructuresPropertiesKHR
@@ -8683,6 +10180,8 @@ struct WriteAccelerationStructuresPropertiesKHR
     auto GetTuple() const { return std::tie(result, device, accelerationStructureCount, pAccelerationStructures, queryType, dataSize, pData, stride); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, WriteAccelerationStructuresPropertiesKHR& args);
+
 
 struct CmdCopyAccelerationStructureKHR
 {
@@ -8692,6 +10191,8 @@ struct CmdCopyAccelerationStructureKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyAccelerationStructureKHR& args);
 
 
 struct CmdCopyAccelerationStructureToMemoryKHR
@@ -8703,6 +10204,8 @@ struct CmdCopyAccelerationStructureToMemoryKHR
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyAccelerationStructureToMemoryKHR& args);
+
 
 struct CmdCopyMemoryToAccelerationStructureKHR
 {
@@ -8712,6 +10215,8 @@ struct CmdCopyMemoryToAccelerationStructureKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdCopyMemoryToAccelerationStructureKHR& args);
 
 
 struct GetAccelerationStructureDeviceAddressKHR
@@ -8723,6 +10228,8 @@ struct GetAccelerationStructureDeviceAddressKHR
 
     auto GetTuple() const { return std::tie(result, device, pInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetAccelerationStructureDeviceAddressKHR& args);
 
 
 struct CmdWriteAccelerationStructuresPropertiesKHR
@@ -8738,6 +10245,8 @@ struct CmdWriteAccelerationStructuresPropertiesKHR
     auto GetTuple() const { return std::tie(commandBuffer, accelerationStructureCount, pAccelerationStructures, queryType, queryPool, firstQuery); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdWriteAccelerationStructuresPropertiesKHR& args);
+
 
 struct GetDeviceAccelerationStructureCompatibilityKHR
 {
@@ -8748,6 +10257,8 @@ struct GetDeviceAccelerationStructureCompatibilityKHR
 
     auto GetTuple() const { return std::tie(device, pVersionInfo, pCompatibility); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetDeviceAccelerationStructureCompatibilityKHR& args);
 
 
 struct GetAccelerationStructureBuildSizesKHR
@@ -8761,6 +10272,8 @@ struct GetAccelerationStructureBuildSizesKHR
 
     auto GetTuple() const { return std::tie(device, buildType, pBuildInfo, pMaxPrimitiveCounts, pSizeInfo); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetAccelerationStructureBuildSizesKHR& args);
 
 
 struct CmdTraceRaysKHR
@@ -8778,6 +10291,8 @@ struct CmdTraceRaysKHR
     auto GetTuple() const { return std::tie(commandBuffer, pRaygenShaderBindingTable, pMissShaderBindingTable, pHitShaderBindingTable, pCallableShaderBindingTable, width, height, depth); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdTraceRaysKHR& args);
+
 
 struct GetRayTracingCaptureReplayShaderGroupHandlesKHR
 {
@@ -8793,6 +10308,8 @@ struct GetRayTracingCaptureReplayShaderGroupHandlesKHR
     auto GetTuple() const { return std::tie(result, device, pipeline, firstGroup, groupCount, dataSize, pData); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRayTracingCaptureReplayShaderGroupHandlesKHR& args);
+
 
 struct CmdTraceRaysIndirectKHR
 {
@@ -8807,6 +10324,8 @@ struct CmdTraceRaysIndirectKHR
     auto GetTuple() const { return std::tie(commandBuffer, pRaygenShaderBindingTable, pMissShaderBindingTable, pHitShaderBindingTable, pCallableShaderBindingTable, indirectDeviceAddress); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdTraceRaysIndirectKHR& args);
+
 
 struct GetRayTracingShaderGroupStackSizeKHR
 {
@@ -8819,6 +10338,8 @@ struct GetRayTracingShaderGroupStackSizeKHR
     auto GetTuple() const { return std::tie(result, device, pipeline, group, groupShader); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, GetRayTracingShaderGroupStackSizeKHR& args);
+
 
 struct CmdSetRayTracingPipelineStackSizeKHR
 {
@@ -8827,6 +10348,8 @@ struct CmdSetRayTracingPipelineStackSizeKHR
 
     auto GetTuple() const { return std::tie(commandBuffer, pipelineStackSize); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdSetRayTracingPipelineStackSizeKHR& args);
 
 
 struct CmdDrawMeshTasksEXT
@@ -8839,6 +10362,8 @@ struct CmdDrawMeshTasksEXT
     auto GetTuple() const { return std::tie(commandBuffer, groupCountX, groupCountY, groupCountZ); }
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMeshTasksEXT& args);
+
 
 struct CmdDrawMeshTasksIndirectEXT
 {
@@ -8850,6 +10375,8 @@ struct CmdDrawMeshTasksIndirectEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, drawCount, stride); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMeshTasksIndirectEXT& args);
 
 
 struct CmdDrawMeshTasksIndirectCountEXT
@@ -8864,6 +10391,8 @@ struct CmdDrawMeshTasksIndirectCountEXT
 
     auto GetTuple() const { return std::tie(commandBuffer, buffer, offset, countBuffer, countBufferOffset, maxDrawCount, stride); }
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdDrawMeshTasksIndirectCountEXT& args);
 
 
 GFXRECON_END_NAMESPACE(args)

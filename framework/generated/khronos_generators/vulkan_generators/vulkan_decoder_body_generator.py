@@ -23,7 +23,7 @@
 
 import sys
 from khronos_base_generator import ValueInfo
-from vulkan_base_generator import VulkanBaseGenerator, VulkanBaseGeneratorOptions
+from vulkan_base_generator import VulkanBaseGenerator, VulkanBaseGeneratorOptions, write
 from khronos_decoder_body_generator import KhronosDecoderBodyGenerator
 
 class VulkanDecoderBodyGeneratorOptions(VulkanBaseGeneratorOptions):
@@ -66,7 +66,7 @@ class VulkanDecoderBodyGeneratorOptions(VulkanBaseGeneratorOptions):
             'generated/generated_vulkan_decoder_args.h',
             'util/defines.h',
         ))
-        self.begin_end_file_data.system_headers.append('cstddef')
+        self.begin_end_file_data.system_headers.extend(('cstddef', 'span'))
         self.begin_end_file_data.namespaces.extend(('gfxrecon', 'decode'))
 
 
@@ -103,35 +103,56 @@ class VulkanDecoderBodyGenerator(VulkanBaseGenerator, KhronosDecoderBodyGenerato
         VulkanBaseGenerator.endFile(self)
 
 
-    def make_cmd_body(self, return_type, name, values):
-        """Generate C++ code for the decoder method body."""
+    def generate_commands(self):
+        """Method override.
+
+        Each command gets a free DecodeArgs that only fills the args, so a stage can decode bytes without a decoder.
+        The member keeps the dispatch to the consumers.
+        """
+        first = True
+        for cmd in self.get_all_filtered_cmd_names():
+            if self.is_manually_generated_cmd_name(cmd):
+                continue
+
+            info = self.all_cmd_params[cmd]
+            return_type = info[0]
+            values = info[2]
+            args_struct_name = VulkanBaseGenerator.make_args_struct_name(cmd, namespace='args::')
+
+            cmddef = '' if first else '\n'
+            # The wrappers decode from a pointer and a size, so the span is split once at the top.
+            cmddef += f'size_t args::DecodeArgs(std::span<const uint8_t> bytes, {args_struct_name}& args)\n'
+            cmddef += '{\n'
+            cmddef += '    const uint8_t* parameter_buffer = bytes.data();\n'
+            cmddef += '    const size_t buffer_size = bytes.size();\n'
+            cmddef += '    size_t bytes_read = 0;\n'
+            cmddef += self.make_decode_args_body(return_type, cmd, values)
+            cmddef += '\n'
+            cmddef += '    return bytes_read;\n'
+            cmddef += '}\n'
+            cmddef += '\n'
+            cmddef += f'size_t VulkanDecoder::Decode_{cmd}(const ApiCallInfo& call_info, const uint8_t* parameter_buffer, size_t buffer_size)\n'
+            cmddef += '{\n'
+            cmddef += f'    {args_struct_name} args;\n'
+            cmddef += '    const size_t bytes_read = args::DecodeArgs(std::span<const uint8_t>(parameter_buffer, buffer_size), args);\n'
+            cmddef += '\n'
+            cmddef += '    for (auto consumer : GetConsumers())\n'
+            cmddef += '    {\n'
+            cmddef += f'        consumer->Process_{cmd}(call_info, args);\n'
+            cmddef += '    }\n'
+            cmddef += '\n'
+            cmddef += '    return bytes_read;\n'
+            cmddef += '}'
+
+            write(cmddef, file=self.outFile)
+            first = False
+
+    def make_decode_args_body(self, return_type, name, values):
+        """Generate the decode calls that fill the args of one command."""
         preamble = ''
-        main_body = ''
+        main_body = '\n'
         epilogue = ''
-        arg_names = []
-        has_base_header_to_peak = False
 
-        # Declare args.
-        args_struct_name = VulkanBaseGenerator.make_args_struct_name(name, namespace='args::')
-        main_body += f'    {args_struct_name} args;\n'
-
-        if len(values) > 0 or (return_type and return_type != 'void'):
-            arg_names.append('args')
-
-        declarations_end = len(main_body)
-
-        # Blank line after declarations.
-        if values or return_type:
-            main_body += '\n'
-
-        if has_base_header_to_peak:
-            main_body += '    bool     peak_is_null    = false;\n'
-            main_body += '    bool     peak_is_struct  = false;\n'
-            main_body += '    bool     peak_has_length = false;\n'
-            main_body += '    size_t   peak_length{};\n'
-            main_body += '    uint32_t peak_structure_type = 0;\n'
-
-        # Decode() method calls for pointer decoder wrappers.
         prefix = self.get_param_prefix()
         for value in values:
             preamble, main_body, epilogue = KhronosDecoderBodyGenerator.make_decode_invocation(
@@ -142,27 +163,10 @@ class VulkanDecoderBodyGenerator(VulkanBaseGenerator, KhronosDecoderBodyGenerato
                 self, ValueInfo('args.result', return_type, return_type, prefix=prefix), preamble, main_body, epilogue
             )
 
+        # An epilogue frees memory when DecodeArgs returns, but the consumers read the args after that.
+        assert not preamble and not epilogue, f'{name} needs code around its decode calls'
+
         # The args own the memory of their wrappers, so the decoded call lives as long as the args.
-        main_body = self.declare_arena(main_body, declarations_end, 'args.arena')
+        main_body = self.declare_arena(main_body, 0, 'args.arena')
 
-        # Blank line after Decode() method invocations.
-        if values or return_type:
-            main_body += '\n'
-
-        # Make the argument list for the API call
-        arglist = ', '.join([arg_name for arg_name in arg_names])
-
-        if arglist[-2:] == ', ':
-            arglist = arglist[:-2]
-        arglist = 'call_info, ' + arglist
-
-        main_body += '    for (auto consumer : GetConsumers())\n'
-        main_body += '    {\n'
-        main_body += f'        consumer->Process_{name}({arglist});\n'
-        main_body += '    }\n'
-
-        if len(preamble) > 0:
-            preamble += '\n'
-        body = preamble + main_body + epilogue
-
-        return body
+        return main_body
