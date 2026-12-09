@@ -46,9 +46,16 @@
 #include "vk_video/vulkan_video_codec_h265std_encode.h"
 #include "vk_video/vulkan_video_codecs_common.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <span>
+
 GFXRECON_BEGIN_NAMESPACE(gfxrecon)
 GFXRECON_BEGIN_NAMESPACE(decode)
 GFXRECON_BEGIN_NAMESPACE(args)
+
+// A stage reads a kept call back without a decoder, so each args struct has a DecodeArgs that fills it from the bytes
+// of its call. DecodeArgs returns the number of bytes that it read.
 
 struct UpdateDescriptorSetWithTemplate
 {
@@ -59,6 +66,8 @@ struct UpdateDescriptorSetWithTemplate
     DescriptorUpdateTemplateDecoder pData;
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, UpdateDescriptorSetWithTemplate& args);
+
 struct UpdateDescriptorSetWithTemplateKHR
 {
     util::MonotonicAllocator        arena{ kArgsArenaBlockSize };
@@ -67,6 +76,8 @@ struct UpdateDescriptorSetWithTemplateKHR
     format::HandleId                descriptorUpdateTemplate;
     DescriptorUpdateTemplateDecoder pData;
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, UpdateDescriptorSetWithTemplateKHR& args);
 
 struct CmdPushDescriptorSetWithTemplate
 {
@@ -78,7 +89,10 @@ struct CmdPushDescriptorSetWithTemplate
     DescriptorUpdateTemplateDecoder pData;
 };
 
-// Same fields as the core command, in a separate type so the args type names the call.
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushDescriptorSetWithTemplate& args);
+
+// Same fields as the core command, in a separate type so the args type names the call. The DecodeArgs of the core
+// command fills it.
 struct CmdPushDescriptorSetWithTemplateKHR : CmdPushDescriptorSetWithTemplate
 {};
 
@@ -89,7 +103,10 @@ struct CmdPushDescriptorSetWithTemplate2
     StructPointerDecoder<Decoded_VkPushDescriptorSetWithTemplateInfo> pPushDescriptorSetWithTemplateInfo;
 };
 
-// Same fields as the core command, in a separate type so the args type names the call.
+size_t DecodeArgs(std::span<const uint8_t> bytes, CmdPushDescriptorSetWithTemplate2& args);
+
+// Same fields as the core command, in a separate type so the args type names the call. The DecodeArgs of the core
+// command fills it.
 struct CmdPushDescriptorSetWithTemplate2KHR : CmdPushDescriptorSetWithTemplate2
 {};
 
@@ -106,12 +123,16 @@ struct CreateRayTracingPipelinesKHR
     HandlePointerDecoder<VkPipeline>                                pPipelines;
 };
 
+size_t DecodeArgs(std::span<const uint8_t> bytes, CreateRayTracingPipelinesKHR& args);
+
 struct DeferredOperationJoinKHR
 {
     VkResult         result;
     format::HandleId device;
     format::HandleId operation;
 };
+
+size_t DecodeArgs(std::span<const uint8_t> bytes, DeferredOperationJoinKHR& args);
 
 GFXRECON_END_NAMESPACE(args)
 GFXRECON_END_NAMESPACE(decode)

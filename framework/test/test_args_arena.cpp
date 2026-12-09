@@ -24,6 +24,7 @@
 
 #include "decode/api_decoder.h"
 #include "decode/decode_allocator.h"
+#include "decode/vulkan_decoder_args.h"
 #include "encode/parameter_buffer.h"
 #include "encode/parameter_encoder.h"
 #include "encode/struct_pointer_encoder.h"
@@ -61,6 +62,23 @@ void EncodeBeginRendering(gfxrecon::encode::ParameterBuffer* buffer)
     gfxrecon::encode::ParameterEncoder encoder(buffer);
     encoder.EncodeHandleIdValue(42);
     gfxrecon::encode::EncodeStructPtr(&encoder, &rendering_info);
+}
+
+// Encodes the data of a descriptor update template with one buffer descriptor: buffer 7, offset 16 and range 256.
+void EncodeTemplateData(gfxrecon::encode::ParameterEncoder* encoder)
+{
+    // The decoder reads the data only behind a pointer that is not null, so any address will do.
+    const int pointee = 0;
+    encoder->EncodeStructPtrPreamble(&pointee);
+
+    // The counts of the image, buffer and texel buffer view descriptors come before the descriptors.
+    encoder->EncodeSizeTValue(0);
+    encoder->EncodeSizeTValue(1);
+    encoder->EncodeSizeTValue(0);
+
+    encoder->EncodeHandleIdValue(7);
+    encoder->EncodeUInt64Value(16);
+    encoder->EncodeUInt64Value(256);
 }
 
 // Copies what the decoder handed it, so the test can check the values after the call.
@@ -294,4 +312,55 @@ TEST_CASE("A stage decodes kept bytes, edits the args and forwards them", "[args
     // Only the edit tells the two paths apart.
     REQUIRE(from_decoder.rendering_info.layerCount == 1);
     REQUIRE(from_stage.rendering_info.layerCount == 4);
+}
+
+TEST_CASE("DecodeArgs fills the args of a command that is decoded by hand", "[args_arena]")
+{
+    using namespace gfxrecon;
+
+    // vkUpdateDescriptorSetWithTemplate on device 1, with descriptor set 2 and template 3.
+    encode::ParameterBuffer  buffer;
+    encode::ParameterEncoder encoder(&buffer);
+    encoder.EncodeHandleIdValue(1);
+    encoder.EncodeHandleIdValue(2);
+    encoder.EncodeHandleIdValue(3);
+    EncodeTemplateData(&encoder);
+
+    decode::args::UpdateDescriptorSetWithTemplate args;
+    const size_t bytes_read = decode::args::DecodeArgs({ buffer.GetData(), buffer.GetDataSize() }, args);
+
+    REQUIRE(bytes_read == buffer.GetDataSize());
+    REQUIRE(args.device == 1);
+    REQUIRE(args.descriptorSet == 2);
+    REQUIRE(args.descriptorUpdateTemplate == 3);
+    REQUIRE(args.pData.GetBufferInfoCount() == 1);
+    REQUIRE(args.pData.GetBufferInfoMetaStructPointer()[0].buffer == 7);
+    REQUIRE(args.pData.GetBufferInfoPointer()[0].offset == 16);
+    REQUIRE(args.pData.GetBufferInfoPointer()[0].range == 256);
+}
+
+TEST_CASE("The DecodeArgs of a core command fills the args of its KHR twin", "[args_arena]")
+{
+    using namespace gfxrecon;
+
+    // vkCmdPushDescriptorSetWithTemplateKHR on command buffer 1, with template 2, layout 3 and set 4.
+    encode::ParameterBuffer  buffer;
+    encode::ParameterEncoder encoder(&buffer);
+    encoder.EncodeHandleIdValue(1);
+    encoder.EncodeHandleIdValue(2);
+    encoder.EncodeHandleIdValue(3);
+    encoder.EncodeUInt32Value(4);
+    EncodeTemplateData(&encoder);
+
+    // The KHR args have no DecodeArgs of their own, so this call must find the one of the core command.
+    decode::args::CmdPushDescriptorSetWithTemplateKHR args;
+    const size_t bytes_read = decode::args::DecodeArgs({ buffer.GetData(), buffer.GetDataSize() }, args);
+
+    REQUIRE(bytes_read == buffer.GetDataSize());
+    REQUIRE(args.commandBuffer == 1);
+    REQUIRE(args.descriptorUpdateTemplate == 2);
+    REQUIRE(args.layout == 3);
+    REQUIRE(args.set == 4);
+    REQUIRE(args.pData.GetBufferInfoCount() == 1);
+    REQUIRE(args.pData.GetBufferInfoMetaStructPointer()[0].buffer == 7);
 }
