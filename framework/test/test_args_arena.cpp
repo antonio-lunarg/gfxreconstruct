@@ -29,6 +29,7 @@
 #include "encode/struct_pointer_encoder.h"
 #include "format/api_call_id.h"
 #include "generated/generated_vulkan_consumer.h"
+#include "generated/generated_vulkan_consumer_stage.h"
 #include "generated/generated_vulkan_decoder.h"
 #include "generated/generated_vulkan_decoder_args.h"
 #include "generated/generated_vulkan_struct_encoders.h"
@@ -37,6 +38,7 @@
 
 #include <map>
 #include <memory>
+#include <span>
 #include <vector>
 
 namespace
@@ -134,6 +136,20 @@ class CreateInfoReader : public gfxrecon::decode::VulkanConsumer
     }
 
     std::map<gfxrecon::format::HandleId, const VkRayTracingPipelineCreateInfoKHR*> create_infos;
+};
+
+// Sends a kept vkCmdBeginRendering again with four layers, like a stage that replays an edited copy of a call.
+class LayerEditor : public gfxrecon::decode::VulkanConsumerStage
+{
+  public:
+    void Send(std::span<const uint8_t> bytes)
+    {
+        gfxrecon::decode::args::CmdBeginRendering args;
+        gfxrecon::decode::args::DecodeArgs(bytes, args);
+
+        args.pRenderingInfo.GetPointer()->layerCount = 4;
+        Forward(gfxrecon::decode::ApiCallInfo{}, args);
+    }
 };
 
 } // namespace
@@ -245,4 +261,37 @@ TEST_CASE("DecodeArgs fills the args without a decoder", "[args_arena]")
     REQUIRE(rendering_info->renderArea.extent.height == 32);
     REQUIRE(rendering_info->colorAttachmentCount == 1);
     REQUIRE(rendering_info->pColorAttachments[0].loadOp == VK_ATTACHMENT_LOAD_OP_CLEAR);
+}
+
+TEST_CASE("A stage decodes kept bytes, edits the args and forwards them", "[args_arena]")
+{
+    using namespace gfxrecon;
+
+    encode::ParameterBuffer buffer;
+    EncodeBeginRendering(&buffer);
+
+    // The decoder path gives the values that the stage path must match.
+    RenderingRecorder     from_decoder;
+    decode::VulkanDecoder decoder;
+    decoder.AddConsumer(&from_decoder);
+
+    decode::ApiCallInfo call_info{};
+    decoder.DecodeFunctionCall(
+        format::ApiCallId::ApiCall_vkCmdBeginRendering, call_info, buffer.GetData(), buffer.GetDataSize());
+
+    RenderingRecorder from_stage;
+    LayerEditor       editor;
+    editor.AddNext(&from_stage);
+    editor.Send({ buffer.GetData(), buffer.GetDataSize() });
+
+    REQUIRE(from_stage.command_buffer == from_decoder.command_buffer);
+    REQUIRE(from_stage.rendering_info.renderArea.extent.width == from_decoder.rendering_info.renderArea.extent.width);
+    REQUIRE(from_stage.rendering_info.renderArea.extent.height == from_decoder.rendering_info.renderArea.extent.height);
+    REQUIRE(from_stage.rendering_info.colorAttachmentCount == from_decoder.rendering_info.colorAttachmentCount);
+    REQUIRE(from_stage.color_attachment.loadOp == from_decoder.color_attachment.loadOp);
+    REQUIRE(from_stage.color_attachment.storeOp == from_decoder.color_attachment.storeOp);
+
+    // Only the edit tells the two paths apart.
+    REQUIRE(from_decoder.rendering_info.layerCount == 1);
+    REQUIRE(from_stage.rendering_info.layerCount == 4);
 }
